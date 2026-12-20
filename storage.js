@@ -28,13 +28,30 @@ window.UserStore = (function () {
       window.dispatchEvent(new CustomEvent('profilechange'));
       return id;
     },
+    updateProfile(id, name, avatar) {
+      if (!data.profiles[id]) return;
+      if (name && name.trim()) data.profiles[id].name = name.trim();
+      if (avatar) data.profiles[id].avatar = avatar;
+      save();
+      window.dispatchEvent(new CustomEvent('profilechange'));
+    },
+    deleteProfile(id) {
+      const ids = Object.keys(data.profiles);
+      if (ids.length <= 1 || !data.profiles[id]) return false;
+      delete data.profiles[id];
+      if (data.activeProfileId === id) {
+        data.activeProfileId = Object.keys(data.profiles)[0];
+      }
+      save();
+      window.dispatchEvent(new CustomEvent('profilechange'));
+      return true;
+    },
     getBookState(bookId) {
       return cur().books[bookId] || { status: 'unread', lastPage: 0, isFavorite: false, updatedAt: 0 };
     },
-    saveProgress(bookId, pageIdx, totalPages) {
+    saveProgress(bookId, pageIdx) {
       const b = this.getBookState(bookId);
-      const isEnd = totalPages > 0 && pageIdx >= totalPages - 1;
-      const status = (b.status === 'finished' || isEnd) ? 'finished' : 'reading';
+      const status = b.status === 'finished' ? 'finished' : 'reading';
       cur().books[bookId] = { ...b, status, lastPage: pageIdx, updatedAt: Date.now() };
       save();
     },
@@ -42,6 +59,13 @@ window.UserStore = (function () {
       const b = this.getBookState(bookId);
       cur().books[bookId] = { ...b, status, updatedAt: Date.now() };
       save();
+    },
+    toggleFinished(bookId) {
+      const b = this.getBookState(bookId);
+      const next = b.status === 'finished' ? (b.lastPage > 0 ? 'reading' : 'unread') : 'finished';
+      cur().books[bookId] = { ...b, status: next, updatedAt: Date.now() };
+      save();
+      return next;
     },
     toggleFavorite(bookId) {
       const b = this.getBookState(bookId);

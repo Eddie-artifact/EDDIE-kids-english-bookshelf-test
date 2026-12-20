@@ -27,31 +27,95 @@
     d.addEventListener('fullscreenchange', sync); d.addEventListener('webkitfullscreenchange', sync); sync();
   }
 
-  /* ---------- 多 Profile 切換與備份 ---------- */
+  /* ---------- 多 Profile 切換、編輯、頭像自選、刪除與備份 ---------- */
   function initProfile() {
     const btn = $('profBtn'), dlg = $('profDlg');
     if (!btn || !window.UserStore) return;
+    const AVATARS = ['🐻', '🐰', '🦊', '🐼', '🦁', '🐸', '🦄', '🐱', '🐶', '🦕'];
     const syncBtn = () => { const p = UserStore.getActiveProfile(); btn.innerHTML = `${p.avatar} <b>${esc(p.name)}</b>`; };
-    const openDlg = () => {
+
+    let editId = null, pickedAv = AVATARS[0];
+    const renderDlg = () => {
       if (!dlg) return;
+      const list = UserStore.getProfiles();
       const cur = UserStore.getActiveProfile().id;
-      dlg.innerHTML = `<div class="wc"><h3>選擇小讀者</h3><div class="profs">${UserStore.getProfiles().map((p) =>
-        `<button class="chip ${p.id === cur ? 'on' : ''}" data-pid="${p.id}">${p.avatar} ${esc(p.name)}</button>`
-      ).join('')}</div><div class="prof-add"><input id="newProfName" placeholder="新增名字（如：妹妹）"><button id="addProfBtn">＋ 新增</button></div>
-      <div class="prof-bk"><button id="expBtn">匯出紀錄</button><button id="impBtn">匯入紀錄</button></div>
-      <button class="close" id="profClose">關閉</button></div>`;
+      const editing = editId ? list.find((p) => p.id === editId) : null;
+      if (!editing) editId = null;
+
+      dlg.innerHTML = `<div class="wc">
+        <h3>選擇小讀者</h3>
+        <div class="prof-list">${list.map((p) => `
+          <div class="prof-row">
+            <button class="chip ${p.id === cur ? 'on' : ''}" data-pid="${p.id}">${p.avatar} ${esc(p.name)}</button>
+            <button class="prof-act" data-edit="${p.id}" title="編輯名字與頭像" aria-label="編輯">✎</button>
+            ${list.length > 1 ? `<button class="prof-act del" data-del="${p.id}" title="刪除讀者" aria-label="刪除">✕</button>` : ''}
+          </div>`).join('')}
+        </div>
+        <div class="sub-hd">${editing ? `編輯「${esc(editing.name)}」` : '新增小讀者'}</div>
+        <div class="av-pick">${AVATARS.map((a) =>
+          `<button type="button" class="av-opt ${a === pickedAv ? 'on' : ''}" data-av="${a}">${a}</button>`
+        ).join('')}</div>
+        <div class="prof-add">
+          <input id="profNameInput" value="${editing ? esc(editing.name) : ''}" placeholder="輸入名字（如：妹妹）">
+          <button id="saveProfBtn">${editing ? '儲存' : '＋ 新增'}</button>
+          ${editing ? '<button id="cancelEditBtn" class="cancel">取消</button>' : ''}
+        </div>
+        <div class="prof-bk">
+          <button id="expBtn">匯出紀錄</button>
+          <button id="impBtn">匯入紀錄</button>
+        </div>
+        <button class="close" id="profClose">關閉</button>
+      </div>`;
+
       dlg.querySelectorAll('[data-pid]').forEach((b) => b.onclick = () => { UserStore.switchProfile(b.dataset.pid); dlg.close(); });
-      $('addProfBtn').onclick = () => {
-        const name = $('newProfName').value.trim(); if (!name) return;
-        const avs = ['🐰', '🦊', '🐼', '🦁', '🐸', '🦄'];
-        UserStore.addProfile(name, avs[UserStore.getProfiles().length % avs.length]); dlg.close();
+      dlg.querySelectorAll('[data-edit]').forEach((b) => b.onclick = () => {
+        const p = list.find((x) => x.id === b.dataset.edit);
+        if (!p) return;
+        editId = p.id; pickedAv = p.avatar || AVATARS[0];
+        renderDlg();
+        $('profNameInput').focus();
+      });
+      dlg.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => {
+        const p = list.find((x) => x.id === b.dataset.del);
+        if (!p) return;
+        if (confirm(`確定要刪除「${p.name}」和所有閱讀紀錄嗎？`)) {
+          if (editId === p.id) editId = null;
+          UserStore.deleteProfile(p.id);
+          renderDlg();
+        }
+      });
+      dlg.querySelectorAll('[data-av]').forEach((b) => b.onclick = () => {
+        pickedAv = b.dataset.av;
+        dlg.querySelectorAll('[data-av]').forEach((x) => x.classList.toggle('on', x === b));
+      });
+      $('saveProfBtn').onclick = () => {
+        const name = $('profNameInput').value.trim(); if (!name) return;
+        if (editId) {
+          UserStore.updateProfile(editId, name, pickedAv);
+          editId = null; pickedAv = AVATARS[UserStore.getProfiles().length % AVATARS.length];
+          renderDlg();
+        } else {
+          UserStore.addProfile(name, pickedAv);
+          dlg.close();
+        }
+      };
+      if ($('cancelEditBtn')) $('cancelEditBtn').onclick = () => {
+        editId = null; pickedAv = AVATARS[UserStore.getProfiles().length % AVATARS.length];
+        renderDlg();
       };
       $('expBtn').onclick = () => navigator.clipboard.writeText(UserStore.exportBackup()).then(() => alert('已複製備份碼！'));
       $('impBtn').onclick = () => { const s = prompt('請貼上備份碼：'); if (s) try { UserStore.importBackup(s); alert('匯入成功！'); dlg.close(); } catch (e) { alert('備份碼格式錯誤'); } };
       $('profClose').onclick = () => dlg.close();
+    };
+
+    btn.onclick = () => {
+      if (!dlg) return;
+      editId = null;
+      pickedAv = AVATARS[UserStore.getProfiles().length % AVATARS.length];
+      renderDlg();
       dlg.showModal();
     };
-    btn.onclick = openDlg;
+    if (dlg) dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
     window.addEventListener('profilechange', syncBtn);
     syncBtn();
   }
@@ -141,10 +205,12 @@
     books.forEach((b) => Object.keys(b.dict || {}).forEach((w) => total.add(w)));
     $('wordCount').textContent = total.size;
 
-    const allTags = [...new Set(books.flatMap((b) => b.tags || []))];
+    // 若某個標籤「所有書都有」則自動隱藏，只顯示具區分度的標籤
+    const allTags = [...new Set(books.flatMap((b) => b.tags || []))]
+      .filter((t) => books.length > 1 && !books.every((b) => (b.tags || []).includes(t)));
     let stFilter = 'all', tagFilter = 'all';
     const stLabels = { all: '全部', unread: '未讀', reading: '閱讀中', finished: '已讀完', fav: '♥ 最愛' };
-    const badgeTxt = { unread: '', reading: '閱讀中', finished: '✓ 已讀' };
+    const badgeTxt = { unread: '○ 未讀', reading: '閱讀中', finished: '✓ 已讀' };
 
     const draw = () => {
       const fb = $('filterBar');
@@ -163,7 +229,7 @@
       $('shelf').innerHTML = list.length ? list.map((b) => {
         const i = books.indexOf(b), s = UserStore.getBookState(b.key);
         return `<article class="bk">
-          <div class="cov">${b.cover(artFor(b))}${badgeTxt[s.status] ? `<span class="st-badge ${s.status}">${badgeTxt[s.status]}</span>` : ''}
+          <div class="cov">${b.cover(artFor(b))}<button class="st-badge ${s.status}" data-done="${esc(b.key)}" title="點擊切換已讀狀態">${badgeTxt[s.status]}</button>
           <button class="fav-ico ${s.isFavorite ? 'on' : ''}" data-fav="${esc(b.key)}" aria-label="最愛">${s.isFavorite ? '♥' : '♡'}</button></div>
           <div class="info">
             <h2 class="btitle">${esc(b.title)}</h2><p class="zh cn">${esc(b.titleZh)}</p>
@@ -181,6 +247,7 @@
       draw();
     };
     $('shelf').onclick = (e) => {
+      const d = e.target.closest('.st-badge'); if (d) { UserStore.toggleFinished(d.dataset.done); draw(); return; }
       const f = e.target.closest('.fav-ico'); if (f) { UserStore.toggleFavorite(f.dataset.fav); draw(); return; }
       const w = e.target.closest('.watch'); if (w) openVideo(books[+w.dataset.i]);
     };
@@ -269,7 +336,7 @@
       cur = i;
       dots.querySelectorAll('.dot').forEach((d, k) => d.classList.toggle('on', k === i));
       $('prev').disabled = i === 0; $('next').disabled = i === B.pages.length - 1;
-      if (window.UserStore) UserStore.saveProgress(B.key, i, B.pages.length);
+      if (window.UserStore) UserStore.saveProgress(B.key, i);
     }
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) mark(+e.target.id.slice(2)); }), { root: pages, threshold: 0.6 });
     B.pages.forEach((_, i) => io.observe($('pg' + i)));
@@ -335,13 +402,21 @@
       const b = e.target.closest('button'); if (!b) return;
       const q = +b.dataset.q, k = +b.dataset.k;
       if (k === B.quiz[q][3]) { b.classList.add('ok'); right.add(q); say('Great job!'); } else { b.classList.add('no'); say('Try again!'); }
-      if (right.size === B.quiz.length && window.UserStore) UserStore.setStatus(B.key, 'finished');
       $('score').textContent = right.size === B.quiz.length ? 'All correct! 全部答對！' : `${right.size} / ${B.quiz.length}`;
     };
 
     $('plan').innerHTML = (B.plan || []).map((d) => `<div class="step"><b>${esc(d[0])}</b><p>${esc(d[1])}</p></div>`).join('');
 
-    const favBtn = $('favBtn'), shareBtn = $('shareBtn');
+    const doneBtn = $('doneBtn'), favBtn = $('favBtn'), shareBtn = $('shareBtn');
+    if (doneBtn && window.UserStore) {
+      const syncDone = (st) => {
+        const on = st === 'finished';
+        doneBtn.setAttribute('aria-pressed', on);
+        doneBtn.innerHTML = `${on ? '✓' : '○'} <span class="cn">${on ? '已讀完' : '標記已讀'}</span>`;
+      };
+      syncDone(UserStore.getBookState(B.key).status);
+      doneBtn.onclick = () => syncDone(UserStore.toggleFinished(B.key));
+    }
     if (favBtn && window.UserStore) {
       const syncFav = (on) => { favBtn.setAttribute('aria-pressed', on); favBtn.innerHTML = `${on ? '♥' : '♡'} <span class="cn">最愛</span>`; };
       syncFav(UserStore.getBookState(B.key).isFavorite);
