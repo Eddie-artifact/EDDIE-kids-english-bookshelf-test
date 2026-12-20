@@ -27,6 +27,35 @@
     d.addEventListener('fullscreenchange', sync); d.addEventListener('webkitfullscreenchange', sync); sync();
   }
 
+  /* ---------- 多 Profile 切換與備份 ---------- */
+  function initProfile() {
+    const btn = $('profBtn'), dlg = $('profDlg');
+    if (!btn || !window.UserStore) return;
+    const syncBtn = () => { const p = UserStore.getActiveProfile(); btn.innerHTML = `${p.avatar} <b>${esc(p.name)}</b>`; };
+    const openDlg = () => {
+      if (!dlg) return;
+      const cur = UserStore.getActiveProfile().id;
+      dlg.innerHTML = `<div class="wc"><h3>選擇小讀者</h3><div class="profs">${UserStore.getProfiles().map((p) =>
+        `<button class="chip ${p.id === cur ? 'on' : ''}" data-pid="${p.id}">${p.avatar} ${esc(p.name)}</button>`
+      ).join('')}</div><div class="prof-add"><input id="newProfName" placeholder="新增名字（如：妹妹）"><button id="addProfBtn">＋ 新增</button></div>
+      <div class="prof-bk"><button id="expBtn">匯出紀錄</button><button id="impBtn">匯入紀錄</button></div>
+      <button class="close" id="profClose">關閉</button></div>`;
+      dlg.querySelectorAll('[data-pid]').forEach((b) => b.onclick = () => { UserStore.switchProfile(b.dataset.pid); dlg.close(); });
+      $('addProfBtn').onclick = () => {
+        const name = $('newProfName').value.trim(); if (!name) return;
+        const avs = ['🐰', '🦊', '🐼', '🦁', '🐸', '🦄'];
+        UserStore.addProfile(name, avs[UserStore.getProfiles().length % avs.length]); dlg.close();
+      };
+      $('expBtn').onclick = () => navigator.clipboard.writeText(UserStore.exportBackup()).then(() => alert('已複製備份碼！'));
+      $('impBtn').onclick = () => { const s = prompt('請貼上備份碼：'); if (s) try { UserStore.importBackup(s); alert('匯入成功！'); dlg.close(); } catch (e) { alert('備份碼格式錯誤'); } };
+      $('profClose').onclick = () => dlg.close();
+      dlg.showModal();
+    };
+    btn.onclick = openDlg;
+    window.addEventListener('profilechange', syncBtn);
+    syncBtn();
+  }
+
   /* ---------- 朗讀（瀏覽器內建語音，單一聲音） ---------- */
   const synth = window.speechSynthesis;
   let voice = null;
@@ -76,12 +105,9 @@
     const next = () => { if (i >= files.length) return done(window.BOOKS); loadOne(files[i++], next, next); };
     next();
   }
-  // 插圖：共用的 ART 加上這本書自己帶的角色（book.art）
   const artFor = (b) => Object.assign({}, window.ART, b.art || {});
-  // 影片：book.video 有寫就用；沒寫就找 videos/<同檔名>.mp4，找得到才顯示按鈕
   function hasVideo(b, cb) {
     const url = b.video || 'videos/' + b.key + '.mp4';
-    // 用 <video> 只讀檔頭來試：GitHub 網址和電腦上直接開檔（file://）都適用
     const v = document.createElement('video'); let done = false;
     const end = (ok) => { if (done) return; done = true; v.removeAttribute('src'); v.load(); if (ok) b.video = url; cb(ok); };
     v.preload = 'metadata'; v.muted = true;
@@ -114,26 +140,56 @@
     const total = new Set();
     books.forEach((b) => Object.keys(b.dict || {}).forEach((w) => total.add(w)));
     $('wordCount').textContent = total.size;
-    $('shelf').innerHTML = books.map((b, i) => `
-      <article class="bk">
-        <div>${b.cover(artFor(b))}</div>
-        <div class="info">
-          <h2 class="btitle">${esc(b.title)}</h2>
-          <p class="zh cn">${esc(b.titleZh)}</p>
-          <div class="tags">${b.tags.concat([Object.keys(b.dict || {}).length + ' words']).map((t) => `<span>${esc(t)}</span>`).join('')}</div>
-          <div class="acts">
-            <a class="read" href="reader.html?book=${encodeURIComponent(b.key)}">Read <span class="cn">讀繪本</span></a>
-            <button class="watch" data-i="${i}" hidden>Watch <span class="cn">看影片</span></button>
-          </div>
-        </div>
-      </article>`).join('');
-    books.forEach((b, i) => hasVideo(b, (ok) => { if (ok) document.querySelector('.watch[data-i="' + i + '"]').hidden = false; }));
-    $('shelf').addEventListener('click', (e) => {
+
+    const allTags = [...new Set(books.flatMap((b) => b.tags || []))];
+    let stFilter = 'all', tagFilter = 'all';
+    const stLabels = { all: '全部', unread: '未讀', reading: '閱讀中', finished: '已讀完', fav: '♥ 最愛' };
+    const badgeTxt = { unread: '', reading: '閱讀中', finished: '✓ 已讀' };
+
+    const draw = () => {
+      const fb = $('filterBar');
+      if (fb) fb.innerHTML = `<div class="frow">${Object.entries(stLabels).map(([k, v]) =>
+        `<button class="chip ${stFilter === k ? 'on' : ''}" data-st="${k}">${v}</button>`).join('')}</div>` +
+        (allTags.length ? `<div class="frow"><button class="chip ${tagFilter === 'all' ? 'on' : ''}" data-tg="all">全部標籤</button>${allTags.map((t) =>
+          `<button class="chip ${tagFilter === t ? 'on' : ''}" data-tg="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : '');
+
+      const list = books.filter((b) => {
+        const s = UserStore.getBookState(b.key);
+        if (stFilter === 'fav' && !s.isFavorite) return false;
+        if (['unread', 'reading', 'finished'].includes(stFilter) && s.status !== stFilter) return false;
+        if (tagFilter !== 'all' && !(b.tags || []).includes(tagFilter)) return false;
+        return true;
+      });
+      $('shelf').innerHTML = list.length ? list.map((b) => {
+        const i = books.indexOf(b), s = UserStore.getBookState(b.key);
+        return `<article class="bk">
+          <div class="cov">${b.cover(artFor(b))}${badgeTxt[s.status] ? `<span class="st-badge ${s.status}">${badgeTxt[s.status]}</span>` : ''}
+          <button class="fav-ico ${s.isFavorite ? 'on' : ''}" data-fav="${esc(b.key)}" aria-label="最愛">${s.isFavorite ? '♥' : '♡'}</button></div>
+          <div class="info">
+            <h2 class="btitle">${esc(b.title)}</h2><p class="zh cn">${esc(b.titleZh)}</p>
+            <div class="tags">${(b.tags || []).concat([Object.keys(b.dict || {}).length + ' words']).map((t) => `<span>${esc(t)}</span>`).join('')}</div>
+            <div class="acts"><a class="read" href="reader.html?book=${encodeURIComponent(b.key)}">${s.status === 'reading' ? 'Continue <span class="cn">繼續讀</span>' : 'Read <span class="cn">讀繪本</span>'}</a>
+            <button class="watch" data-i="${i}" ${b.video ? '' : 'hidden'}>Watch <span class="cn">看影片</span></button></div>
+          </div></article>`;
+      }).join('') : '<p class="empty">這個分類目前沒有繪本。</p>';
+    };
+
+    if ($('filterBar')) $('filterBar').onclick = (e) => {
+      const c = e.target.closest('.chip'); if (!c) return;
+      if (c.dataset.st) stFilter = c.dataset.st;
+      if (c.dataset.tg) tagFilter = c.dataset.tg;
+      draw();
+    };
+    $('shelf').onclick = (e) => {
+      const f = e.target.closest('.fav-ico'); if (f) { UserStore.toggleFavorite(f.dataset.fav); draw(); return; }
       const w = e.target.closest('.watch'); if (w) openVideo(books[+w.dataset.i]);
-    });
+    };
+    window.addEventListener('profilechange', draw);
+    draw();
+    books.forEach((b, i) => hasVideo(b, (ok) => { if (ok) { const btn = document.querySelector(`.watch[data-i="${i}"]`); if (btn) btn.hidden = false; } }));
   }
 
-  /* ---------- 單字庫頁（words.html）：全書櫃去重複的單字、各書統計、篩選、點字就念 ---------- */
+  /* ---------- 單字庫頁（words.html） ---------- */
   function words(books) {
     const pics = Object.assign({}, window.PICS || {}), all = {}, seen = new Set();
     books.forEach((b) => Object.assign(pics, b.pics || {}));
@@ -180,12 +236,10 @@
     const openVideo = initVideo(), A = artFor(B);
     let lv = +store.get('shelf-lv', '0'), cur = 0, auto = false;
 
-    // 角色圖例
     $('who').innerHTML = '<span>Plain text = narrator <span class="cn">一般字＝旁白</span></span>' +
       Object.values(B.cast || {}).map((c) => `<span><b style="color:${esc(c.color)}">${esc(c.en)}</b> <span class="cn">${esc(c.zh)}</span></span>`).join('');
     document.querySelector('style#cast').textContent = Object.entries(B.cast || {}).map(([k, c]) => `.sg.${k}{color:${c.color};font-weight:700}`).join('');
 
-    // 頁面
     const pages = $('pages'), dots = $('dots');
     pages.innerHTML = B.pages.map((p, i) => `<article class="pg" id="pg${i}" aria-label="Page ${i + 1}">
       <div class="art">${p.art(A)}</div>
@@ -215,6 +269,7 @@
       cur = i;
       dots.querySelectorAll('.dot').forEach((d, k) => d.classList.toggle('on', k === i));
       $('prev').disabled = i === 0; $('next').disabled = i === B.pages.length - 1;
+      if (window.UserStore) UserStore.saveProgress(B.key, i, B.pages.length);
     }
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) mark(+e.target.id.slice(2)); }), { root: pages, threshold: 0.6 });
     B.pages.forEach((_, i) => io.observe($('pg' + i)));
@@ -225,7 +280,6 @@
       } });
     }
 
-    // 字卡
     const dlg = $('wordDlg');
     function lookup(w) {
       const k = w.toLowerCase(), d = B.dict || {};
@@ -271,29 +325,43 @@
     };
     hasVideo(B, (ok) => { if (ok) { $('vidBtn').hidden = false; $('vidBtn').onclick = () => { stopAuto(); openVideo(B); }; } });
 
-    // 單字卡（k:1 的重點字）
     const keys = Object.entries(B.dict || {}).filter(([, d]) => d.k);
     $('cards').innerHTML = keys.map(([w, d]) => `<button class="card" data-w="${esc(w)}">${picFor(w) ? `<span class="pic" aria-hidden="true">${picFor(w)}</span>` : ''}<span class="word">${esc(w)}</span><span class="ipa">${esc(d.ipa)}</span><span class="m">${esc(d.en)}</span><span class="m cn">${esc(d.zh)}</span></button>`).join('');
     $('cards').onclick = (e) => { const c = e.target.closest('.card'); if (c) wordCard(c.dataset.w); };
 
-    // 測驗
     const right = new Set();
     $('qs').innerHTML = (B.quiz || []).map((q, i) => `<div class="q"><p>${i + 1}. ${esc(q[0])}<span class="cn">${esc(q[1])}</span></p><div class="opts">${q[2].map((o, k) => `<button data-q="${i}" data-k="${k}">${esc(o[0])}<span class="cn">${esc(o[1])}</span></button>`).join('')}</div></div>`).join('');
     $('qs').onclick = (e) => {
       const b = e.target.closest('button'); if (!b) return;
       const q = +b.dataset.q, k = +b.dataset.k;
       if (k === B.quiz[q][3]) { b.classList.add('ok'); right.add(q); say('Great job!'); } else { b.classList.add('no'); say('Try again!'); }
+      if (right.size === B.quiz.length && window.UserStore) UserStore.setStatus(B.key, 'finished');
       $('score').textContent = right.size === B.quiz.length ? 'All correct! 全部答對！' : `${right.size} / ${B.quiz.length}`;
     };
 
-    // 家長計畫
     $('plan').innerHTML = (B.plan || []).map((d) => `<div class="step"><b>${esc(d[0])}</b><p>${esc(d[1])}</p></div>`).join('');
 
-    renderText(); mark(0);
+    const favBtn = $('favBtn'), shareBtn = $('shareBtn');
+    if (favBtn && window.UserStore) {
+      const syncFav = (on) => { favBtn.setAttribute('aria-pressed', on); favBtn.innerHTML = `${on ? '♥' : '♡'} <span class="cn">最愛</span>`; };
+      syncFav(UserStore.getBookState(B.key).isFavorite);
+      favBtn.onclick = () => syncFav(UserStore.toggleFavorite(B.key));
+    }
+    if (shareBtn) shareBtn.onclick = () => {
+      const url = location.href;
+      if (navigator.share) navigator.share({ title: B.title, url }).catch(() => {});
+      else navigator.clipboard.writeText(url).then(() => alert('已複製繪本連結！'));
+    };
+
+    renderText();
+    const st = window.UserStore ? UserStore.getBookState(B.key) : null;
+    if (st && st.status === 'reading' && st.lastPage > 0 && st.lastPage < B.pages.length) { mark(st.lastPage); setTimeout(() => go(st.lastPage), 120); }
+    else mark(0);
   }
 
   /* ---------- 啟動 ---------- */
-  initCn(); initFull();
+  initCn(); initFull(); initProfile();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   const page = document.body.dataset.page, isReader = page === 'reader', want = new URLSearchParams(location.search).get('book');
   loadBooks(isReader && /^[\w-]+$/.test(want || '') ? want : null, (books) => {
     if (isReader) reader(books); else if (page === 'words') words(books); else shelf(books);

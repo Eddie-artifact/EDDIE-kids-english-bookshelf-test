@@ -7,15 +7,17 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#17432c">
 <link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="shelf-plus.css">
 <style id="cast"></style>
 </head>
 <body data-page="reader">
 <header class="top"><div class="wrap">
   <a class="backbtn" href="index.html">← <b>Shelf</b><span class="cn">回書櫃</span></a>
-  <div class="tools"><a class="toolbtn" href="words.html">📚 <b>Word Bank</b><span class="cn">單字庫</span></a><button class="cnbtn" id="cnBtn" aria-pressed="false"><i></i>中文</button><button class="fullbtn" id="fullBtn" aria-label="全螢幕"><span aria-hidden="true">⛶</span><b>Full</b><span class="cn">全螢幕</span></button></div>
+  <div class="tools"><button class="toolbtn" id="favBtn" aria-pressed="false">♡ <span class="cn">最愛</span></button><button class="toolbtn" id="shareBtn">🔗 <span class="cn">分享</span></button><a class="toolbtn" href="words.html">📚 <b>Word Bank</b><span class="cn">單字庫</span></a><button class="cnbtn" id="cnBtn" aria-pressed="false"><i></i>中文</button><button class="fullbtn" id="fullBtn" aria-label="全螢幕"><span aria-hidden="true">⛶</span><b>Full</b><span class="cn">全螢幕</span></button></div>
 </div></header>
 
 <div class="band"><div class="wrap">
@@ -82,6 +84,7 @@
 <script src="art.js"></script>
 <script src="pics.js"></script>
 <script src="books/catalog.js"></script>
+<script src="storage.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

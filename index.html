@@ -8,14 +8,16 @@
 <meta name="apple-mobile-web-app-title" content="Story Shelf">
 <meta name="theme-color" content="#17432c">
 <link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="shelf-plus.css">
 </head>
 <body data-page="shelf">
 <header class="top"><div class="wrap">
   <span class="brand">Story Shelf</span>
-  <div class="tools"><a class="toolbtn" href="words.html">📚 <b>Word Bank</b><span class="cn">單字庫</span></a><button class="cnbtn" id="cnBtn" aria-pressed="false"><i></i>中文</button><button class="fullbtn" id="fullBtn" aria-label="全螢幕"><span aria-hidden="true">⛶</span><b>Full</b><span class="cn">全螢幕</span></button></div>
+  <div class="tools"><button class="toolbtn" id="profBtn" title="切換讀者"></button><a class="toolbtn" href="words.html">📚 <b>Word Bank</b><span class="cn">單字庫</span></a><button class="cnbtn" id="cnBtn" aria-pressed="false"><i></i>中文</button><button class="fullbtn" id="fullBtn" aria-label="全螢幕"><span aria-hidden="true">⛶</span><b>Full</b><span class="cn">全螢幕</span></button></div>
 </div></header>
 
 <div class="hero"><div class="wrap">
@@ -23,7 +25,7 @@
   <p>Read a book or watch the story. <span id="wordCount">0</span> words to learn. <span class="cn">讀繪本或看影片，一起學英文單字。</span></p>
 </div></div>
 
-<main><div class="wrap"><div class="shelf" id="shelf"></div>
+<main><div class="wrap"><div class="filterbar" id="filterBar"></div><div class="shelf" id="shelf"></div>
 </div></main>
 
 <dialog class="vid" id="vidDlg">
@@ -32,11 +34,14 @@
   <p class="miss" id="miss" hidden>The video is not here yet. <span class="cn">影片還沒放上來：請把 MP4 放進 videos 資料夾。</span></p>
 </dialog>
 
+<dialog id="profDlg" class="prof-dlg"></dialog>
+
 <p class="foot">Stories are retold from public-domain fables. Text and pictures were created by Eddie together with AI. <span class="cn">故事改編自公有領域寓言，文字與插圖由 Eddie 與 AI 共同創作。</span></p>
 
 <script src="art.js"></script>
 <script src="pics.js"></script>
 <script src="books/catalog.js"></script>
+<script src="storage.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
