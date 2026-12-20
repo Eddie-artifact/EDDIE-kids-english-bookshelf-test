@@ -43,28 +43,28 @@
       if (!editing) editId = null;
 
       dlg.innerHTML = `<div class="wc">
-        <h3>選擇小讀者</h3>
+        <h3>Choose Reader <span class="cn">選擇小讀者</span></h3>
         <div class="prof-list">${list.map((p) => `
           <div class="prof-row">
             <button class="chip ${p.id === cur ? 'on' : ''}" data-pid="${p.id}">${p.avatar} ${esc(p.name)}</button>
-            <button class="prof-act" data-edit="${p.id}" title="編輯名字與頭像" aria-label="編輯">✎</button>
-            ${list.length > 1 ? `<button class="prof-act del" data-del="${p.id}" title="刪除讀者" aria-label="刪除">✕</button>` : ''}
+            <button class="prof-act" data-edit="${p.id}" title="Edit 編輯" aria-label="Edit">✎</button>
+            ${list.length > 1 ? `<button class="prof-act del" data-del="${p.id}" title="Delete 刪除" aria-label="Delete">✕</button>` : ''}
           </div>`).join('')}
         </div>
-        <div class="sub-hd">${editing ? `編輯「${esc(editing.name)}」` : '新增小讀者'}</div>
+        <div class="sub-hd">${editing ? `Edit "${esc(editing.name)}" <span class="cn">編輯</span>` : 'Add Reader <span class="cn">新增小讀者</span>'}</div>
         <div class="av-pick">${AVATARS.map((a) =>
           `<button type="button" class="av-opt ${a === pickedAv ? 'on' : ''}" data-av="${a}">${a}</button>`
         ).join('')}</div>
         <div class="prof-add">
-          <input id="profNameInput" value="${editing ? esc(editing.name) : ''}" placeholder="輸入名字（如：妹妹）">
-          <button id="saveProfBtn">${editing ? '儲存' : '＋ 新增'}</button>
-          ${editing ? '<button id="cancelEditBtn" class="cancel">取消</button>' : ''}
+          <input id="profNameInput" value="${editing ? esc(editing.name) : ''}" placeholder="Name (e.g. Mia / 妹妹)">
+          <button id="saveProfBtn">${editing ? 'Save <span class="cn">儲存</span>' : '＋ Add <span class="cn">新增</span>'}</button>
+          ${editing ? '<button id="cancelEditBtn" class="cancel">Cancel <span class="cn">取消</span></button>' : ''}
         </div>
         <div class="prof-bk">
-          <button id="expBtn">匯出紀錄</button>
-          <button id="impBtn">匯入紀錄</button>
+          <button id="expBtn">Export <span class="cn">匯出紀錄</span></button>
+          <button id="impBtn">Import <span class="cn">匯入紀錄</span></button>
         </div>
-        <button class="close" id="profClose">關閉</button>
+        <button class="close" id="profClose">Close <span class="cn">關閉</span></button>
       </div>`;
 
       dlg.querySelectorAll('[data-pid]').forEach((b) => b.onclick = () => { UserStore.switchProfile(b.dataset.pid); dlg.close(); });
@@ -78,7 +78,7 @@
       dlg.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => {
         const p = list.find((x) => x.id === b.dataset.del);
         if (!p) return;
-        if (confirm(`確定要刪除「${p.name}」和所有閱讀紀錄嗎？`)) {
+        if (confirm(`Delete "${p.name}" and all reading records?\n確定要刪除「${p.name}」和所有閱讀紀錄嗎？`)) {
           if (editId === p.id) editId = null;
           UserStore.deleteProfile(p.id);
           renderDlg();
@@ -103,8 +103,8 @@
         editId = null; pickedAv = AVATARS[UserStore.getProfiles().length % AVATARS.length];
         renderDlg();
       };
-      $('expBtn').onclick = () => navigator.clipboard.writeText(UserStore.exportBackup()).then(() => alert('已複製備份碼！'));
-      $('impBtn').onclick = () => { const s = prompt('請貼上備份碼：'); if (s) try { UserStore.importBackup(s); alert('匯入成功！'); dlg.close(); } catch (e) { alert('備份碼格式錯誤'); } };
+      $('expBtn').onclick = () => navigator.clipboard.writeText(UserStore.exportBackup()).then(() => alert('Backup copied! 已複製備份碼！'));
+      $('impBtn').onclick = () => { const s = prompt('Paste backup code / 請貼上備份碼：'); if (s) try { UserStore.importBackup(s); alert('Imported! 匯入成功！'); dlg.close(); } catch (e) { alert('Invalid backup code / 備份碼格式錯誤'); } };
       $('profClose').onclick = () => dlg.close();
     };
 
@@ -209,14 +209,24 @@
     const allTags = [...new Set(books.flatMap((b) => b.tags || []))]
       .filter((t) => books.length > 1 && !books.every((b) => (b.tags || []).includes(t)));
     let stFilter = 'all', tagFilter = 'all';
-    const stLabels = { all: '全部', unread: '未讀', reading: '閱讀中', finished: '已讀完', fav: '♥ 最愛' };
-    const badgeTxt = { unread: '○ 未讀', reading: '閱讀中', finished: '✓ 已讀' };
+    const stLabels = {
+      all: 'All <span class="cn">全部</span>',
+      unread: 'Unread <span class="cn">未讀</span>',
+      reading: 'Reading <span class="cn">閱讀中</span>',
+      finished: 'Done <span class="cn">已讀完</span>',
+      fav: '♥ Favorites <span class="cn">最愛</span>'
+    };
+    const badgeTxt = {
+      unread: '○ Unread <span class="cn">未讀</span>',
+      reading: 'Reading <span class="cn">閱讀中</span>',
+      finished: '✓ Done <span class="cn">已讀</span>'
+    };
 
     const draw = () => {
       const fb = $('filterBar');
       if (fb) fb.innerHTML = `<div class="frow">${Object.entries(stLabels).map(([k, v]) =>
         `<button class="chip ${stFilter === k ? 'on' : ''}" data-st="${k}">${v}</button>`).join('')}</div>` +
-        (allTags.length ? `<div class="frow"><button class="chip ${tagFilter === 'all' ? 'on' : ''}" data-tg="all">全部標籤</button>${allTags.map((t) =>
+        (allTags.length ? `<div class="frow"><button class="chip ${tagFilter === 'all' ? 'on' : ''}" data-tg="all">All tags <span class="cn">全部標籤</span></button>${allTags.map((t) =>
           `<button class="chip ${tagFilter === t ? 'on' : ''}" data-tg="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : '');
 
       const list = books.filter((b) => {
@@ -229,15 +239,15 @@
       $('shelf').innerHTML = list.length ? list.map((b) => {
         const i = books.indexOf(b), s = UserStore.getBookState(b.key);
         return `<article class="bk">
-          <div class="cov">${b.cover(artFor(b))}<button class="st-badge ${s.status}" data-done="${esc(b.key)}" title="點擊切換已讀狀態">${badgeTxt[s.status]}</button>
-          <button class="fav-ico ${s.isFavorite ? 'on' : ''}" data-fav="${esc(b.key)}" aria-label="最愛">${s.isFavorite ? '♥' : '♡'}</button></div>
+          <div class="cov">${b.cover(artFor(b))}<button class="st-badge ${s.status}" data-done="${esc(b.key)}" title="Toggle Done 切換已讀狀態">${badgeTxt[s.status]}</button>
+          <button class="fav-ico ${s.isFavorite ? 'on' : ''}" data-fav="${esc(b.key)}" aria-label="Favorite">${s.isFavorite ? '♥' : '♡'}</button></div>
           <div class="info">
             <h2 class="btitle">${esc(b.title)}</h2><p class="zh cn">${esc(b.titleZh)}</p>
             <div class="tags">${(b.tags || []).concat([Object.keys(b.dict || {}).length + ' words']).map((t) => `<span>${esc(t)}</span>`).join('')}</div>
             <div class="acts"><a class="read" href="reader.html?book=${encodeURIComponent(b.key)}">${s.status === 'reading' ? 'Continue <span class="cn">繼續讀</span>' : 'Read <span class="cn">讀繪本</span>'}</a>
             <button class="watch" data-i="${i}" ${b.video ? '' : 'hidden'}>Watch <span class="cn">看影片</span></button></div>
           </div></article>`;
-      }).join('') : '<p class="empty">這個分類目前沒有繪本。</p>';
+      }).join('') : '<p class="empty">No books in this category yet. <span class="cn">這個分類目前沒有繪本。</span></p>';
     };
 
     if ($('filterBar')) $('filterBar').onclick = (e) => {
@@ -412,20 +422,20 @@
       const syncDone = (st) => {
         const on = st === 'finished';
         doneBtn.setAttribute('aria-pressed', on);
-        doneBtn.innerHTML = `${on ? '✓' : '○'} <span class="cn">${on ? '已讀完' : '標記已讀'}</span>`;
+        doneBtn.innerHTML = `${on ? '✓' : '○'} <b>Done</b> <span class="cn">${on ? '已讀完' : '標記已讀'}</span>`;
       };
       syncDone(UserStore.getBookState(B.key).status);
       doneBtn.onclick = () => syncDone(UserStore.toggleFinished(B.key));
     }
     if (favBtn && window.UserStore) {
-      const syncFav = (on) => { favBtn.setAttribute('aria-pressed', on); favBtn.innerHTML = `${on ? '♥' : '♡'} <span class="cn">最愛</span>`; };
+      const syncFav = (on) => { favBtn.setAttribute('aria-pressed', on); favBtn.innerHTML = `${on ? '♥' : '♡'} <b>Fav</b> <span class="cn">最愛</span>`; };
       syncFav(UserStore.getBookState(B.key).isFavorite);
       favBtn.onclick = () => syncFav(UserStore.toggleFavorite(B.key));
     }
     if (shareBtn) shareBtn.onclick = () => {
       const url = location.href;
       if (navigator.share) navigator.share({ title: B.title, url }).catch(() => {});
-      else navigator.clipboard.writeText(url).then(() => alert('已複製繪本連結！'));
+      else navigator.clipboard.writeText(url).then(() => alert('Link copied! 已複製繪本連結！'));
     };
 
     renderText();
