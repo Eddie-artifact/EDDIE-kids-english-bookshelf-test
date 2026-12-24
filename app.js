@@ -241,12 +241,11 @@
       return `<label class="fsel ${curVal !== 'all' ? 'active' : ''}"><span class="fsel-lbl">${esc(labelEn)} <span class="cn">${esc(labelZh)}</span></span>`
         + `<select data-filter="${dataKey}" aria-label="${esc(labelEn)}">${opts}</select></label>`;
     };
-    const stLabels = {
-      all: 'All <span class="cn">全部</span>',
-      unread: 'Unread <span class="cn">未讀</span>',
-      reading: 'Reading <span class="cn">閱讀中</span>',
-      finished: 'Done <span class="cn">已讀完</span>',
-      fav: '♥ Favorites <span class="cn">最愛</span>'
+    const stItems = {
+      unread:   { id: 'unread',   en: 'Unread',      zh: '未讀' },
+      reading:  { id: 'reading',  en: 'Reading',     zh: '閱讀中' },
+      finished: { id: 'finished', en: 'Done',        zh: '已讀完' },
+      fav:      { id: 'fav',      en: '♥ Favorites', zh: '♥ 最愛' }
     };
     const badgeTxt = {
       unread: '○ Unread <span class="cn">未讀</span>',
@@ -259,9 +258,8 @@
       const hasActive = stFilter !== 'all' || ageFilter !== 'all' || genreFilter !== 'all' || tagFilter !== 'all';
       if (fb) {
         fb.classList.add('fbar-1row');
-        fb.innerHTML = `<div class="fchips">${Object.entries(stLabels).map(([k, v]) =>
-          `<button class="chip ${stFilter === k ? 'on' : ''}" data-st="${k}">${v}</button>`).join('')}</div>`
-          + `<div class="fselects">`
+        fb.innerHTML = `<div class="fselects">`
+          + selHtml('Status', '狀態', 'st', stFilter, Object.keys(stItems), stItems, false)
           + selHtml('Age', '年齡', 'age', ageFilter, allAges, ageLabels, hasNoAge)
           + selHtml('Genre', '風格', 'genre', genreFilter, allGenres, genreLabels, hasNoGenre)
           + (allTags.length ? selHtml('Tag', '標籤', 'tg', tagFilter, allTags, null, false) : '')
@@ -306,14 +304,12 @@
 
     if ($('filterBar')) {
       $('filterBar').onclick = (e) => {
-        if (e.target.closest('[data-reset]')) { resetFilters(); draw(); return; }
-        const c = e.target.closest('.chip'); if (!c) return;
-        if (c.dataset.st) stFilter = c.dataset.st;
-        draw();
+        if (e.target.closest('[data-reset]')) { resetFilters(); draw(); }
       };
       $('filterBar').onchange = (e) => {
         const sel = e.target.closest('select[data-filter]'); if (!sel) return;
         const k = sel.dataset.filter;
+        if (k === 'st') stFilter = sel.value;
         if (k === 'age') ageFilter = sel.value;
         if (k === 'genre') genreFilter = sel.value;
         if (k === 'tg') tagFilter = sel.value;
