@@ -205,9 +205,10 @@
     books.forEach((b) => Object.keys(b.dict || {}).forEach((w) => total.add(w)));
     $('wordCount').textContent = total.size;
 
-    // 若某個標籤「所有書都有」則自動隱藏，只顯示具區分度的標籤
+    // 若某個標籤「所有書都有」或屬於頁數標籤（如 11 pages），不列入篩選與膠囊
+    const isPageTag = (t) => /^\d+\s*pages?$/i.test(String(t).trim());
     const allTags = [...new Set(books.flatMap((b) => b.tags || []))]
-      .filter((t) => books.length > 1 && !books.every((b) => (b.tags || []).includes(t)));
+      .filter((t) => !isPageTag(t) && books.length > 1 && !books.every((b) => (b.tags || []).includes(t)));
     const toArr = (v) => Array.isArray(v) ? v : (v ? [v] : []);
     const metaOf = (b) => {
       const base = b.meta || {}, over = (window.BOOK_META || {})[b.key] || (window.BOOK_META || {})[b.id] || {};
@@ -219,7 +220,9 @@
     const tax = window.SHELF_TAXONOMY || {};
     const labelMap = (k) => Object.fromEntries((tax[k] || []).map((x) => [x.id, x]));
     const ageLabels = labelMap('age'), genreLabels = labelMap('genre');
+    const isCn = () => document.body.classList.contains('cn');
     const fmtOpt = (id, lm) => lm[id] ? `${esc(lm[id].en)} <span class="cn">${esc(lm[id].zh)}</span>` : esc(id);
+    const fmtPlain = (id, lm) => lm[id] ? (isCn() ? lm[id].zh : lm[id].en) : String(id);
     const allAges = [...new Set([...(tax.age || []).map((x) => x.id), ...books.flatMap((b) => metaOf(b).age)])]
       .filter((id) => books.some((b) => metaOf(b).age.includes(id)));
     const allGenres = [...new Set([...(tax.genre || []).map((x) => x.id), ...books.flatMap((b) => metaOf(b).genre)])]
@@ -228,13 +231,16 @@
     const hasNoGenre = books.some((b) => !metaOf(b).genre.length);
     const qs = new URLSearchParams(location.search);
     let stFilter = 'all', ageFilter = qs.get('age') || 'all', genreFilter = qs.get('genre') || 'all', tagFilter = 'all';
-    const chipRow = (label, dataKey, curVal, ids, lm, hasNone) => ids.length
-      ? `<div class="frow"><span class="flbl">${label}</span>`
-        + `<button class="chip ${curVal === 'all' ? 'on' : ''}" data-${dataKey}="all">All <span class="cn">全部</span></button>`
-        + ids.map((id) => `<button class="chip ${curVal === id ? 'on' : ''}" data-${dataKey}="${esc(id)}">${fmtOpt(id, lm)}</button>`).join('')
-        + (hasNone ? `<button class="chip ${curVal === '__none__' ? 'on' : ''}" data-${dataKey}="__none__">Other <span class="cn">未分類</span></button>` : '')
-        + `</div>`
-      : '';
+    const resetFilters = () => { stFilter = 'all'; ageFilter = 'all'; genreFilter = 'all'; tagFilter = 'all'; };
+    const selHtml = (labelEn, labelZh, dataKey, curVal, ids, lm, hasNone) => {
+      if (!ids.length && !hasNone) return '';
+      const cn = isCn();
+      const opts = `<option value="all"${curVal === 'all' ? ' selected' : ''}>${cn ? '全部' : 'All'}</option>`
+        + ids.map((id) => `<option value="${esc(id)}"${curVal === id ? ' selected' : ''}>${esc(lm ? fmtPlain(id, lm) : id)}</option>`).join('')
+        + (hasNone ? `<option value="__none__"${curVal === '__none__' ? ' selected' : ''}>${cn ? '未分類' : 'Other'}</option>` : '');
+      return `<label class="fsel ${curVal !== 'all' ? 'active' : ''}"><span class="fsel-lbl">${esc(labelEn)} <span class="cn">${esc(labelZh)}</span></span>`
+        + `<select data-filter="${dataKey}" aria-label="${esc(labelEn)}">${opts}</select></label>`;
+    };
     const stLabels = {
       all: 'All <span class="cn">全部</span>',
       unread: 'Unread <span class="cn">未讀</span>',
@@ -250,12 +256,18 @@
 
     const draw = () => {
       const fb = $('filterBar');
-      if (fb) fb.innerHTML = `<div class="frow">${Object.entries(stLabels).map(([k, v]) =>
-        `<button class="chip ${stFilter === k ? 'on' : ''}" data-st="${k}">${v}</button>`).join('')}</div>` +
-        chipRow('Age <span class="cn">年齡</span>', 'age', ageFilter, allAges, ageLabels, hasNoAge) +
-        chipRow('Genre <span class="cn">風格</span>', 'genre', genreFilter, allGenres, genreLabels, hasNoGenre) +
-        (allTags.length ? `<div class="frow"><button class="chip ${tagFilter === 'all' ? 'on' : ''}" data-tg="all">All tags <span class="cn">全部標籤</span></button>${allTags.map((t) =>
-          `<button class="chip ${tagFilter === t ? 'on' : ''}" data-tg="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : '');
+      const hasActive = stFilter !== 'all' || ageFilter !== 'all' || genreFilter !== 'all' || tagFilter !== 'all';
+      if (fb) {
+        fb.classList.add('fbar-1row');
+        fb.innerHTML = `<div class="fchips">${Object.entries(stLabels).map(([k, v]) =>
+          `<button class="chip ${stFilter === k ? 'on' : ''}" data-st="${k}">${v}</button>`).join('')}</div>`
+          + `<div class="fselects">`
+          + selHtml('Age', '年齡', 'age', ageFilter, allAges, ageLabels, hasNoAge)
+          + selHtml('Genre', '風格', 'genre', genreFilter, allGenres, genreLabels, hasNoGenre)
+          + (allTags.length ? selHtml('Tag', '標籤', 'tg', tagFilter, allTags, null, false) : '')
+          + (hasActive ? `<button type="button" class="freset" data-reset="1">↺ Reset <span class="cn">重設</span></button>` : '')
+          + `</div>`;
+      }
 
       const list = books.filter((b) => {
         const s = UserStore.getBookState(b.key);
@@ -273,31 +285,54 @@
         const i = books.indexOf(b), s = UserStore.getBookState(b.key), m = metaOf(b);
         const metaHtml = m.age.map((id) => `<span class="mtag mtag-age">${fmtOpt(id, ageLabels)}</span>`).join('')
           + m.genre.map((id) => `<span class="mtag mtag-genre">${fmtOpt(id, genreLabels)}</span>`).join('');
+        const extraTags = (b.tags || []).filter((t) => allTags.includes(t))
+          .map((t) => `<span>${esc(t)}</span>`).join('');
+        const pageTag = (b.tags || []).find((t) => isPageTag(t));
+        const pageNum = pageTag ? pageTag.match(/\d+/)[0] : (b.pages || []).length;
+        const wordNum = Object.keys(b.dict || {}).length;
+        const metaLine = [pageNum ? `${pageNum} pages` : '', `${wordNum} words`].filter(Boolean).join(' · ');
         return `<article class="bk">
           <div class="cov">${b.cover(artFor(b))}<button class="st-badge ${s.status}" data-done="${esc(b.key)}" title="Toggle Done 切換已讀狀態">${badgeTxt[s.status]}</button>
           <button class="fav-ico ${s.isFavorite ? 'on' : ''}" data-fav="${esc(b.key)}" aria-label="Favorite">${s.isFavorite ? '♥' : '♡'}</button></div>
           <div class="info">
             <h2 class="btitle">${esc(b.title)}</h2><p class="zh cn">${esc(b.titleZh)}</p>
-            <div class="tags">${metaHtml}${(b.tags || []).concat([Object.keys(b.dict || {}).length + ' words']).map((t) => `<span>${esc(t)}</span>`).join('')}</div>
+            ${(metaHtml || extraTags) ? `<div class="tags">${metaHtml}${extraTags}</div>` : ''}
+            <p class="meta-line">${esc(metaLine)}</p>
             <div class="acts"><a class="read" href="reader.html?book=${encodeURIComponent(b.key)}">${s.status === 'reading' ? 'Continue <span class="cn">繼續讀</span>' : 'Read <span class="cn">讀繪本</span>'}</a>
             <button class="watch" data-i="${i}" ${b.video ? '' : 'hidden'}>Watch <span class="cn">看影片</span></button></div>
           </div></article>`;
-      }).join('') : '<p class="empty">No books in this category yet. <span class="cn">這個分類目前沒有繪本。</span></p>';
+      }).join('') : '<p class="empty">No books in this category yet. <span class="cn">這個分類目前沒有繪本。</span> <button type="button" class="freset" data-reset="1">↺ Reset <span class="cn">重設篩選</span></button></p>';
     };
 
-    if ($('filterBar')) $('filterBar').onclick = (e) => {
-      const c = e.target.closest('.chip'); if (!c) return;
-      if (c.dataset.st) stFilter = c.dataset.st;
-      if (c.dataset.age) ageFilter = c.dataset.age;
-      if (c.dataset.genre) genreFilter = c.dataset.genre;
-      if (c.dataset.tg) tagFilter = c.dataset.tg;
-      draw();
-    };
+    if ($('filterBar')) {
+      $('filterBar').onclick = (e) => {
+        if (e.target.closest('[data-reset]')) { resetFilters(); draw(); return; }
+        const c = e.target.closest('.chip'); if (!c) return;
+        if (c.dataset.st) stFilter = c.dataset.st;
+        draw();
+      };
+      $('filterBar').onchange = (e) => {
+        const sel = e.target.closest('select[data-filter]'); if (!sel) return;
+        const k = sel.dataset.filter;
+        if (k === 'age') ageFilter = sel.value;
+        if (k === 'genre') genreFilter = sel.value;
+        if (k === 'tg') tagFilter = sel.value;
+        draw();
+      };
+    }
     $('shelf').onclick = (e) => {
+      if (e.target.closest('[data-reset]')) { resetFilters(); draw(); return; }
       const d = e.target.closest('.st-badge'); if (d) { UserStore.toggleFinished(d.dataset.done); draw(); return; }
       const f = e.target.closest('.fav-ico'); if (f) { UserStore.toggleFavorite(f.dataset.fav); draw(); return; }
       const w = e.target.closest('.watch'); if (w) openVideo(books[+w.dataset.i]);
     };
+    let lastCn = isCn();
+    if (window.MutationObserver) {
+      new MutationObserver(() => {
+        const now = isCn();
+        if (now !== lastCn) { lastCn = now; draw(); }
+      }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    }
     window.addEventListener('profilechange', draw);
     draw();
     books.forEach((b, i) => hasVideo(b, (ok) => { if (ok) { const btn = document.querySelector(`.watch[data-i="${i}"]`); if (btn) btn.hidden = false; } }));

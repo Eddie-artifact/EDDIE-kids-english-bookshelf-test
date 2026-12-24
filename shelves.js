@@ -24,8 +24,10 @@ window.SHELF_TAXONOMY = {
 window.BOOK_META = {
   // key 對應 books/<檔名>.js 去掉副檔名；age / genre 可填陣列或單一字串
   'tiger-fox':              { age: ['5-8'],        genre: ['fable'] },
-  'waiting-for-a-hare':     { age: ['5-8'],        genre: ['fable'] },
+  'farmer-and-hare':        { age: ['5-8'],        genre: ['fable'] },
+  'six-blind-men':          { age: ['5-8'],        genre: ['fable'] },
   'three-little-pigs':      { age: ['3-5', '5-8'], genre: ['classic'] },
   'little-red-riding-hood': { age: ['3-5', '5-8'], genre: ['classic'] },
-  'tortoise-hare':          { age: ['3-5', '5-8'], genre: ['fable'] } // 若檔名不同請改成對應的 books/<id>
+  'waiting-for-a-hare':     { age: ['5-8'],        genre: ['fable'] },
+  'tortoise-hare':          { age: ['3-5', '5-8'], genre: ['fable'] }
 };
