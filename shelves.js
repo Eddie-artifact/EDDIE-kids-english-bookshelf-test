@@ -10,14 +10,13 @@
 */
 window.SHELF_TAXONOMY = {
   age: [
-    { id: '3-5', en: '3-5 yrs', zh: '3–5 歲' },
-    { id: '5-8', en: '5-8 yrs', zh: '5–8 歲' },
-    { id: '8+',  en: '8+ yrs',  zh: '8 歲以上' }
+    { id: 'starter', en: 'Starter', zh: '入門' },
+    { id: 'reader',  en: 'Reader',  zh: '進階' }
   ],
   genre: [
-    { id: 'fable',   en: 'Fables',     zh: '成語寓言' },
-    { id: 'classic', en: 'Fairytales', zh: '經典童話' },
-    { id: 'life',    en: 'Daily Life', zh: '生活故事' }
+    { id: 'fable',   en: 'Fables',     zh: '寓言' },
+    { id: 'classic', en: 'Fairytales', zh: '童話' },
+    { id: 'life',    en: 'Daily Life', zh: '生活' }
   ]
 };
 
