@@ -208,7 +208,33 @@
     // 若某個標籤「所有書都有」則自動隱藏，只顯示具區分度的標籤
     const allTags = [...new Set(books.flatMap((b) => b.tags || []))]
       .filter((t) => books.length > 1 && !books.every((b) => (b.tags || []).includes(t)));
-    let stFilter = 'all', tagFilter = 'all';
+    const toArr = (v) => Array.isArray(v) ? v : (v ? [v] : []);
+    const metaOf = (b) => {
+      const base = b.meta || {}, over = (window.BOOK_META || {})[b.key] || (window.BOOK_META || {})[b.id] || {};
+      return {
+        age: toArr(over.age !== undefined ? over.age : base.age),
+        genre: toArr(over.genre !== undefined ? over.genre : base.genre)
+      };
+    };
+    const tax = window.SHELF_TAXONOMY || {};
+    const labelMap = (k) => Object.fromEntries((tax[k] || []).map((x) => [x.id, x]));
+    const ageLabels = labelMap('age'), genreLabels = labelMap('genre');
+    const fmtOpt = (id, lm) => lm[id] ? `${esc(lm[id].en)} <span class="cn">${esc(lm[id].zh)}</span>` : esc(id);
+    const allAges = [...new Set([...(tax.age || []).map((x) => x.id), ...books.flatMap((b) => metaOf(b).age)])]
+      .filter((id) => books.some((b) => metaOf(b).age.includes(id)));
+    const allGenres = [...new Set([...(tax.genre || []).map((x) => x.id), ...books.flatMap((b) => metaOf(b).genre)])]
+      .filter((id) => books.some((b) => metaOf(b).genre.includes(id)));
+    const hasNoAge = books.some((b) => !metaOf(b).age.length);
+    const hasNoGenre = books.some((b) => !metaOf(b).genre.length);
+    const qs = new URLSearchParams(location.search);
+    let stFilter = 'all', ageFilter = qs.get('age') || 'all', genreFilter = qs.get('genre') || 'all', tagFilter = 'all';
+    const chipRow = (label, dataKey, curVal, ids, lm, hasNone) => ids.length
+      ? `<div class="frow"><span class="flbl">${label}</span>`
+        + `<button class="chip ${curVal === 'all' ? 'on' : ''}" data-${dataKey}="all">All <span class="cn">全部</span></button>`
+        + ids.map((id) => `<button class="chip ${curVal === id ? 'on' : ''}" data-${dataKey}="${esc(id)}">${fmtOpt(id, lm)}</button>`).join('')
+        + (hasNone ? `<button class="chip ${curVal === '__none__' ? 'on' : ''}" data-${dataKey}="__none__">Other <span class="cn">未分類</span></button>` : '')
+        + `</div>`
+      : '';
     const stLabels = {
       all: 'All <span class="cn">全部</span>',
       unread: 'Unread <span class="cn">未讀</span>',
@@ -226,24 +252,33 @@
       const fb = $('filterBar');
       if (fb) fb.innerHTML = `<div class="frow">${Object.entries(stLabels).map(([k, v]) =>
         `<button class="chip ${stFilter === k ? 'on' : ''}" data-st="${k}">${v}</button>`).join('')}</div>` +
+        chipRow('Age <span class="cn">年齡</span>', 'age', ageFilter, allAges, ageLabels, hasNoAge) +
+        chipRow('Genre <span class="cn">風格</span>', 'genre', genreFilter, allGenres, genreLabels, hasNoGenre) +
         (allTags.length ? `<div class="frow"><button class="chip ${tagFilter === 'all' ? 'on' : ''}" data-tg="all">All tags <span class="cn">全部標籤</span></button>${allTags.map((t) =>
           `<button class="chip ${tagFilter === t ? 'on' : ''}" data-tg="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : '');
 
       const list = books.filter((b) => {
         const s = UserStore.getBookState(b.key);
+        const m = metaOf(b);
         if (stFilter === 'fav' && !s.isFavorite) return false;
         if (['unread', 'reading', 'finished'].includes(stFilter) && s.status !== stFilter) return false;
+        if (ageFilter === '__none__' && m.age.length) return false;
+        if (ageFilter !== 'all' && ageFilter !== '__none__' && !m.age.includes(ageFilter)) return false;
+        if (genreFilter === '__none__' && m.genre.length) return false;
+        if (genreFilter !== 'all' && genreFilter !== '__none__' && !m.genre.includes(genreFilter)) return false;
         if (tagFilter !== 'all' && !(b.tags || []).includes(tagFilter)) return false;
         return true;
       });
       $('shelf').innerHTML = list.length ? list.map((b) => {
-        const i = books.indexOf(b), s = UserStore.getBookState(b.key);
+        const i = books.indexOf(b), s = UserStore.getBookState(b.key), m = metaOf(b);
+        const metaHtml = m.age.map((id) => `<span class="mtag mtag-age">${fmtOpt(id, ageLabels)}</span>`).join('')
+          + m.genre.map((id) => `<span class="mtag mtag-genre">${fmtOpt(id, genreLabels)}</span>`).join('');
         return `<article class="bk">
           <div class="cov">${b.cover(artFor(b))}<button class="st-badge ${s.status}" data-done="${esc(b.key)}" title="Toggle Done 切換已讀狀態">${badgeTxt[s.status]}</button>
           <button class="fav-ico ${s.isFavorite ? 'on' : ''}" data-fav="${esc(b.key)}" aria-label="Favorite">${s.isFavorite ? '♥' : '♡'}</button></div>
           <div class="info">
             <h2 class="btitle">${esc(b.title)}</h2><p class="zh cn">${esc(b.titleZh)}</p>
-            <div class="tags">${(b.tags || []).concat([Object.keys(b.dict || {}).length + ' words']).map((t) => `<span>${esc(t)}</span>`).join('')}</div>
+            <div class="tags">${metaHtml}${(b.tags || []).concat([Object.keys(b.dict || {}).length + ' words']).map((t) => `<span>${esc(t)}</span>`).join('')}</div>
             <div class="acts"><a class="read" href="reader.html?book=${encodeURIComponent(b.key)}">${s.status === 'reading' ? 'Continue <span class="cn">繼續讀</span>' : 'Read <span class="cn">讀繪本</span>'}</a>
             <button class="watch" data-i="${i}" ${b.video ? '' : 'hidden'}>Watch <span class="cn">看影片</span></button></div>
           </div></article>`;
@@ -253,6 +288,8 @@
     if ($('filterBar')) $('filterBar').onclick = (e) => {
       const c = e.target.closest('.chip'); if (!c) return;
       if (c.dataset.st) stFilter = c.dataset.st;
+      if (c.dataset.age) ageFilter = c.dataset.age;
+      if (c.dataset.genre) genreFilter = c.dataset.genre;
       if (c.dataset.tg) tagFilter = c.dataset.tg;
       draw();
     };

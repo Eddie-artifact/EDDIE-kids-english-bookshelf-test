@@ -171,3 +171,9 @@ dialog video{display:block;width:100%;max-height:80vh;background:#000}
 @media (max-width:560px){.stat{flex-direction:column;align-items:center;gap:0}.stat b{font-size:22px}.stat span{font-size:13px}}
 .panel .seg{background:none;padding:0;border-radius:0}
 @media (max-width:560px){#wbModes{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px;scrollbar-width:none}#wbModes .chip{flex-shrink:0}.wbrow select{flex:1;min-width:0}}
+
+/* 書櫃年齡與風格篩選標籤 */
+.flbl{font-size:13px;font-weight:700;color:var(--soft);margin-right:4px;align-self:center;white-space:nowrap}
+.tags .mtag{font-weight:700}
+.tags .mtag-age{background:light-dark(#fdeed8,#4a3812);color:light-dark(#8a4b00,#ffd58a)}
+.tags .mtag-genre{background:light-dark(#e3efe7,#244535);color:light-dark(#17432c,#b7e4c7)}
