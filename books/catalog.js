@@ -5,5 +5,6 @@ window.BOOK_FILES = [
   "books/little-red-riding-hood.js",
   "books/farmer-and-hare.js",
   "books/six-blind-men.js",
-  "books/strawberry-vampire.js"
+  "books/strawberry-vampire.js",
+  "books/cinderella.js"
 ];
