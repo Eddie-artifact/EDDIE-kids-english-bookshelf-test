@@ -156,7 +156,7 @@
   const keyOf = (f) => f.split('/').pop().replace(/\.js$/, '');
   function loadOne(file, ok, miss) {
     const before = (window.BOOKS = window.BOOKS || []).length, s = document.createElement('script');
-    s.src = file;
+    s.src = file + '?v=' + Math.floor(Date.now() / 60000); // 避開 GitHub Pages 約 10 分鐘的快取
     s.onload = () => { const b = window.BOOKS[before]; if (b) { b.key = keyOf(file); ok(b); } else miss(); };
     s.onerror = miss;
     document.body.appendChild(s);
@@ -199,7 +199,16 @@
   }
 
   /* ---------- 書櫃頁 ---------- */
+  // 封面畫不出來或格式不對的書只跳過那一本，不影響其他書
+  function canShow(b) {
+    try {
+      if (typeof b.cover(artFor(b)) !== 'string') throw new Error('cover 沒有回傳圖');
+      if (b.tags && !Array.isArray(b.tags)) throw new Error('tags 要是陣列');
+      return true;
+    } catch (e) { console.warn('[書櫃] 跳過 books/' + b.key + '.js：' + e.message); return false; }
+  }
   function shelf(books) {
+    books = books.filter(canShow);
     const openVideo = initVideo();
     const total = new Set();
     books.forEach((b) => Object.keys(b.dict || {}).forEach((w) => total.add(w)));

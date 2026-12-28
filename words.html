@@ -48,7 +48,7 @@
 
 <script src="art.js"></script>
 <script src="pics.js"></script>
-<script src="books/catalog.js"></script>
+<script>/* 每次都抓最新書單（GitHub Pages 會快取約 10 分鐘） */document.write('<script src="books/catalog.js?v=' + Date.now() + '"><\/script>');</script>
 <script src="app.js"></script>
 </body>
 </html>
