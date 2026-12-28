@@ -208,7 +208,8 @@
     } catch (e) { console.warn('[書櫃] 跳過 books/' + b.key + '.js：' + e.message); return false; }
   }
   function shelf(books) {
-    books = books.filter(canShow);
+    books = books.filter(canShow).reverse();
+    // books = books.filter(canShow);
     const openVideo = initVideo();
     const total = new Set();
     books.forEach((b) => Object.keys(b.dict || {}).forEach((w) => total.add(w)));
