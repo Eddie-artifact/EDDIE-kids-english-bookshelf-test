@@ -10,6 +10,9 @@
   // 最愛愛心：空心、實心是同一個圖形，只差填色（.hico，填色在 shelf-plus.css）
   const HEART = '<svg class="hico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.2 15.4 2.5 12 2.5 8.4 2.5 5.6 4.700 3.500 7.300 3.500c1.900 0 3.700 1.100 4.700 2.900 1-1.800 2.800-2.900 4.700-2.900 2.600 0 4.800 2.100 4.800 4.900 0 3.600-2.700 7-9.500 12.100z"/></svg>';
 
+  // 流量統計（extras.js；沒設定時什麼都不做）
+  const track = (...a) => { if (window.SiteExtras) SiteExtras.track(...a); };
+
   /* ---------- 中文輔助切換（整站共用，會記住） ---------- */
   function initCn() {
     const btn = $('cnBtn');
@@ -192,6 +195,7 @@
     dlg.addEventListener('cancel', (e) => { e.preventDefault(); shut(); });
     return (book) => {
       if (synth) synth.cancel();
+      track('video/' + book.key, '影片：' + (book.titleZh || book.title), true);
       $('vidTitle').textContent = book.title;
       miss.hidden = true; vid.hidden = false;
       vid.src = book.video;
@@ -388,6 +392,7 @@
     const B = books.find((b) => b.key === id || b.id === id) || books[0];
     if (!B) { $('title').textContent = 'Book not found'; return; }
     document.title = B.title;
+    track('book/' + B.key, '繪本：' + (B.titleZh || B.title));
     $('title').textContent = B.title;
     $('titleZh').textContent = B.titleZh;
     const openVideo = initVideo(), A = artFor(B);
@@ -534,6 +539,7 @@
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   const page = document.body.dataset.page, isReader = page === 'reader', want = new URLSearchParams(location.search).get('book');
   loadBooks(isReader && /^[\w-]+$/.test(want || '') ? want : null, (books) => {
+    if (!isReader) track(page === 'words' ? 'words' : 'shelf', page === 'words' ? '單字庫' : '書櫃首頁');
     if (isReader) reader(books); else if (page === 'words') words(books); else shelf(books);
   });
 })();
