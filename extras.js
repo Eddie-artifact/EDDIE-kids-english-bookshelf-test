@@ -12,10 +12,14 @@ window.SiteExtras = (function () {
   const statsOn = /^[a-z0-9-]+$/i.test(code);
   if (code && !statsOn) warn('goatcounter 代碼格式不對，統計未啟用：' + code);
 
+  // 自動更新造成的重新載入（update.js 留的記號）：不重複計人次，看影片仍照算
+  let autoReload = false;
+  try { autoReload = sessionStorage.getItem('shelf-auto-reload') === '1'; sessionStorage.removeItem('shelf-auto-reload'); } catch (e) {}
+
   let queue = [];
   const send = (v) => { try { window.goatcounter.count(v); } catch (e) {} };
   function track(path, title, event) {
-    if (!statsOn) return;
+    if (!statsOn || (autoReload && !path.startsWith('video/'))) return;
     const v = { path, title, event: !!event };
     queue ? queue.push(v) : send(v);
   }
