@@ -93,3 +93,36 @@
 .prof-bk { display: flex; gap: 8px; margin: 14px 0 10px; padding-top: 10px; border-top: 1px solid #eee; }
 .prof-bk button { flex: 1; padding: 6px 10px; border-radius: 8px; border: 1px solid #d5cbb8; background: #fbf6ea; cursor: pointer; font-size: 13px; }
 .empty { text-align: center; color: #666; padding: 32px 0; }
+
+/* 🔔 最新消息 */
+.newsbtn { position: relative; justify-content: center; min-width: 44px; }
+.newsbtn i { position: absolute; top: -4px; right: -4px; width: 14px; height: 14px; border-radius: 50%; background: #e11d48; border: 2px solid #fff; }
+.news-dlg { width: calc(100% - 32px); max-width: 460px; }
+.news-dlg[open] { display: flex; flex-direction: column; max-height: min(80vh, 640px); overflow: hidden; }
+.news-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.news-top h3 { margin: 0; font-size: 19px; }
+.news-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; }
+.news-list li + li { border-top: 1px solid var(--line); }
+.news-it { display: block; padding: 12px 16px; color: var(--ink); text-decoration: none; }
+a.news-it:hover { background: var(--bg); }
+a.news-it:focus-visible { outline-offset: -3px; }
+.news-hd { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--soft); }
+.news-tag { padding: 2px 9px; border-radius: 99px; background: #17432c; color: #fff; font-weight: 700; }
+.news-tag.memo { background: #b45309; }
+.news-new { width: 10px; height: 10px; border-radius: 50%; background: #e11d48; }
+.news-tx { display: block; margin-top: 5px; font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; }
+.news-none { margin: 0; padding: 28px 16px; text-align: center; color: var(--soft); }
+/* 手機上方多了 🔔：按鈕收窄，避免「中文」被擠出框 */
+@media (max-width: 560px) {
+  [data-page=shelf] .tools { gap: 5px; flex-wrap: nowrap; }
+  [data-page=shelf] .tools > * { flex-shrink: 0; padding: 8px; min-width: 44px; justify-content: center; }
+}
+@media (max-width: 420px) {
+  [data-page=shelf] .brand { display: none; } /* 下方大標題已有同樣的字 */
+  [data-page=shelf] .top .wrap { justify-content: flex-end; }
+}
+@media (max-width: 350px) {
+  [data-page=shelf] .tools { gap: 3px; }
+  [data-page=shelf] .cnbtn i { width: 30px; }
+  [data-page=shelf] .cnbtn[aria-pressed=true] i::after { transform: translateX(8px); }
+}

@@ -11,13 +11,13 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261229c">
-<link rel="stylesheet" href="shelf-plus.css?v=20261229c">
+<link rel="stylesheet" href="styles.css?v=20261229d">
+<link rel="stylesheet" href="shelf-plus.css?v=20261229d">
 </head>
 <body data-page="shelf">
 <header class="top"><div class="wrap">
   <span class="brand">Story Shelf</span>
-  <div class="tools"><button class="toolbtn" id="profBtn" title="切換讀者"></button><a class="toolbtn" href="words.html">📚 <b>Word Bank</b><span class="cn">單字庫</span></a><button class="cnbtn" id="cnBtn" aria-pressed="false"><i></i>中文</button><button class="fullbtn" id="fullBtn" aria-label="全螢幕"><span aria-hidden="true">⛶</span><b>Full</b><span class="cn">全螢幕</span></button></div>
+  <div class="tools"><button class="toolbtn" id="profBtn" title="切換讀者"></button><a class="toolbtn" href="words.html">📚 <b>Word Bank</b><span class="cn">單字庫</span></a><button class="cnbtn" id="cnBtn" aria-pressed="false"><i></i>中文</button><button class="fullbtn" id="fullBtn" aria-label="全螢幕"><span aria-hidden="true">⛶</span><b>Full</b><span class="cn">全螢幕</span></button><button class="toolbtn newsbtn" id="newsBtn" aria-label="News 最新消息" title="最新消息"><span aria-hidden="true">🔔</span><i id="newsDot" hidden></i></button></div>
 </div></header>
 
 <div class="hero"><div class="wrap">
@@ -36,18 +36,20 @@
 
 <dialog id="profDlg" class="prof-dlg"></dialog>
 
+<dialog id="newsDlg" class="news-dlg" aria-label="News 最新消息"></dialog>
+
 <p class="foot">Stories are retold from public-domain fables. Text and pictures were created by Eddie together with AI. <span class="cn">故事改編自公有領域寓言，文字與插圖由 Eddie 與 AI 共同創作。</span></p>
 
 <div class="foot" data-extras hidden></div>
 
-<script src="art.js?v=20261229c"></script>
-<script src="pics.js?v=20261229c"></script>
-<script>/* 每次都抓最新書單（GitHub Pages 會快取約 10 分鐘） */document.write('<script src="books/catalog.js?v=' + Date.now() + '"><\/script>');</script>
-<script src="storage.js?v=20261229c"></script>
-<script src="shelves.js?v=20261229c"></script>
-<script src="config.js?v=20261229c"></script>
-<script src="extras.js?v=20261229c"></script>
-<script src="app.js?v=20261229c"></script>
-<script src="update.js?v=20261229c"></script>
+<script src="art.js?v=20261229d"></script>
+<script src="pics.js?v=20261229d"></script>
+<script>/* 每次都抓最新書單與消息（GitHub Pages 會快取約 10 分鐘） */document.write('<script src="books/catalog.js?v=' + Date.now() + '"><\/script><script src="news.js?v=' + Date.now() + '"><\/script>');</script>
+<script src="storage.js?v=20261229d"></script>
+<script src="shelves.js?v=20261229d"></script>
+<script src="config.js?v=20261229d"></script>
+<script src="extras.js?v=20261229d"></script>
+<script src="app.js?v=20261229d"></script>
+<script src="update.js?v=20261229d"></script>
 </body>
 </html>

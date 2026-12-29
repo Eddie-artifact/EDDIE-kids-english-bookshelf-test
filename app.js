@@ -350,6 +350,49 @@
     books.forEach((b, i) => hasVideo(b, (ok) => { if (ok) { const btn = document.querySelector(`.watch[data-i="${i}"]`); if (btn) btn.hidden = false; } }));
   }
 
+  /* ---------- 🔔 最新消息：news.js 由 GitHub Actions 自動產生，公告寫在 news-notes.txt ---------- */
+  function initNews(books) {
+    const btn = $('newsBtn'), dot = $('newsDot'), dlg = $('newsDlg');
+    if (!btn || !dlg) return;
+    const byKey = Object.fromEntries(books.map((b) => [b.key, b]));
+    const list = (window.SITE_NEWS || []).filter((n) => n.text || byKey[n.book]);
+    // 看過的紀錄單獨存，不碰小讀者資料。since：第一次來的那天，更早的消息不亮紅點
+    let seen = null;
+    try { seen = JSON.parse(store.get('shelf-news', 'null')); } catch (e) {}
+    if (!seen || !Array.isArray(seen.ids)) seen = null;
+    const markSeen = () => {
+      const ids = [...new Set([...list.map((n) => n.id), ...(seen ? seen.ids : [])])].slice(0, 60);
+      seen = { since: seen ? seen.since : (list[0] ? list[0].date : ''), ids };
+      store.set('shelf-news', JSON.stringify(seen));
+    };
+    if (!seen) markSeen();
+    const isNew = (n) => n.date >= seen.since && !seen.ids.includes(n.id);
+    const sync = () => {
+      const c = list.filter(isNew).length;
+      dot.hidden = !c;
+      btn.setAttribute('aria-label', c ? `News 最新消息（${c} 則未讀）` : 'News 最新消息');
+    };
+    const label = (k) => k.includes('book') ? (k.includes('video') ? 'New book + video 新書＋影片' : 'New book 新書')
+      : k.includes('video') ? 'New video 新影片' : k.includes('update') ? 'Updated 內容更新' : 'Video updated 影片更新';
+    const row = (n) => {
+      const [y, m, d] = n.date.split('-'), b = byKey[n.book], k = n.kinds || [];
+      const day = (+y === new Date().getFullYear() ? '' : y + '/') + +m + '/' + +d;
+      const head = `<span class="news-hd"><span class="news-tag${n.text ? ' memo' : ''}">${n.text ? 'Notice 公告' : label(k)}</span><time datetime="${esc(n.date)}">${day}</time>${isNew(n) ? '<i class="news-new" role="img" aria-label="Unread 未讀"></i>' : ''}</span>`;
+      if (n.text) return `<li><div class="news-it">${head}<span class="news-tx">${esc(n.text)}</span></div></li>`;
+      const video = !k.includes('book') && !k.includes('update'); // 只有影片的消息：直接開影片
+      return `<li><a class="news-it" href="reader.html?book=${encodeURIComponent(n.book)}${video ? '#video' : ''}">${head}<span class="news-tx"><b>${esc(b.title)}</b><br>${esc(b.titleZh || '')}</span></a></li>`;
+    };
+    btn.onclick = () => {
+      dlg.innerHTML = `<div class="news-top"><h3>🔔 News 最新消息</h3><button class="close" id="newsClose">Close 關閉</button></div>`
+        + (list.length ? `<ul class="news-list">${list.map(row).join('')}</ul>` : '<p class="news-none">No news yet. 目前沒有新消息。</p>');
+      $('newsClose').onclick = () => dlg.close();
+      dlg.showModal();
+      markSeen(); sync();
+    };
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    sync();
+  }
+
   /* ---------- 單字庫頁（words.html） ---------- */
   function words(books) {
     const pics = Object.assign({}, window.PICS || {}), all = {}, seen = new Set();
@@ -504,7 +547,8 @@
       if (auto) { stopAuto(); if (synth) synth.cancel(); return; }
       auto = true; $('allBtn').setAttribute('aria-pressed', true); $('allBtn').textContent = '■ Stop'; readPage(cur);
     };
-    hasVideo(B, (ok) => { if (ok) { $('vidBtn').hidden = false; $('vidBtn').onclick = () => { stopAuto(); openVideo(B); }; } });
+    hasVideo(B, (ok) => { if (ok) { $('vidBtn').hidden = false; $('vidBtn').onclick = () => { stopAuto(); openVideo(B); };
+      if (location.hash === '#video') { history.replaceState(null, '', location.pathname + location.search); openVideo(B); } } }); // 從 🔔 新影片點進來
 
     const keys = Object.entries(B.dict || {}).filter(([, d]) => d.k);
     $('cards').innerHTML = keys.map(([w, d]) => `<button class="card" data-w="${esc(w)}">${picFor(w) ? `<span class="pic" aria-hidden="true">${picFor(w)}</span>` : ''}<span class="word">${esc(w)}</span><span class="ipa">${esc(d.ipa)}</span><span class="m">${esc(d.en)}</span><span class="m cn">${esc(d.zh)}</span></button>`).join('');
@@ -548,6 +592,6 @@
   const page = document.body.dataset.page, isReader = page === 'reader', want = new URLSearchParams(location.search).get('book');
   loadBooks(isReader && /^[\w-]+$/.test(want || '') ? want : null, (books) => {
     if (!isReader) track(page === 'words' ? 'words' : 'shelf', page === 'words' ? '單字庫' : '書櫃首頁');
-    if (isReader) reader(books); else if (page === 'words') words(books); else shelf(books);
+    if (isReader) reader(books); else if (page === 'words') words(books); else { shelf(books); initNews(books.filter(canShow)); }
   });
 })();
