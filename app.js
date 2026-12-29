@@ -355,11 +355,28 @@
     books.forEach((b, i) => hasVideo(b, (ok) => { if (ok) { const btn = document.querySelector(`.watch[data-i="${i}"]`); if (btn) btn.hidden = false; } }));
   }
 
-  // 分享單本書的連結：手機開系統分享選單，電腦複製連結
+  // 分享單本書的連結：手機、平板開系統分享選單；電腦（含觸控筆電）直接複製連結，因為 Windows 的分享面板常打不開
+  const IS_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); // iPad 會自稱 Mac
   function shareBook(b) {
     const url = new URL('reader.html?book=' + encodeURIComponent(b.key), location.href).href;
-    if (navigator.share) navigator.share({ title: b.title, url }).catch(() => {});
-    else navigator.clipboard.writeText(url).then(() => alert('Link copied! 已複製繪本連結！'), () => prompt('Copy this link 請複製連結', url));
+    if (IS_MOBILE && navigator.share) navigator.share({ title: b.title, url }).catch((e) => { if (e.name !== 'AbortError') copyLink(url); });
+    else copyLink(url);
+  }
+  async function copyLink(url) {
+    try { await navigator.clipboard.writeText(url); toast('✓ Link copied 已複製連結，可直接貼上'); }
+    catch (e) { prompt('Copy this link 請複製連結', url); }
+  }
+  let toastTimer;
+  function toast(text) {
+    let t = $('toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'toast'; t.setAttribute('role', 'status');
+      t.style.cssText = 'position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;width:max-content;max-width:calc(100vw - 24px);padding:12px 20px;border-radius:999px;background:#17432c;color:#fff;border:2px solid #fff;box-shadow:0 4px 16px rgba(0,0,0,.3);font-size:16px;font-weight:700;pointer-events:none';
+      document.body.appendChild(t);
+    }
+    t.textContent = text; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2500);
   }
 
   /* ---------- 🔔 最新消息：news.js 由 GitHub Actions 自動產生，公告寫在 news-notes.txt ---------- */
