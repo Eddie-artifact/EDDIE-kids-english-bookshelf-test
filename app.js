@@ -170,6 +170,7 @@
     s.onload = () => { const b = window.BOOKS[before]; if (b) { b.key = keyOf(file); ok(b); } else miss(); };
     s.onerror = miss;
     document.body.appendChild(s);
+    return s;
   }
   function loadBooks(only, done) {
     window.BOOKS = window.BOOKS || [];
@@ -209,6 +210,46 @@
     };
   }
 
+  /* ---------- 系列（選填）：書檔 meta.series，或 shelves.js 的 BOOK_META 優先 ----------
+     series: { id: 'princess-mina', title: 'Princess Mina', titleZh: '米娜公主', ep: 1 } */
+  function seriesOf(b) {
+    const M = window.BOOK_META || {}, over = M[b.key] || M[b.id] || {};
+    const s = over.series !== undefined ? over.series : (b.meta || {}).series;
+    const id = s && s.id ? String(s.id).trim().toLowerCase() : '';
+    if (!id) return null;
+    const ep = parseInt(String(s.ep).replace(/^\D+/, ''), 10); // 2、'2'、'EP2' 都可以
+    return { id, title: s.title || s.id, titleZh: s.titleZh || s.title || s.id, ep: isNaN(ep) ? null : ep };
+  }
+  // 傳入新→舊的書；同系列排在一起、照集數由小到大，位置是該系列最新上架那本的位置
+  function groupSeries(books) {
+    const groups = new Map();
+    books.forEach((b) => {
+      const s = seriesOf(b), k = s ? 's:' + s.id : b;
+      groups.has(k) ? groups.get(k).push(b) : groups.set(k, [b]);
+    });
+    const epOf = (b) => { const s = seriesOf(b); return s && s.ep !== null ? s.ep : 1e9; }; // 沒寫集數的排系列最後
+    return [...groups.values()].flatMap((g) => g.length > 1 ? g.reverse().sort((a, b) => epOf(a) - epOf(b)) : g);
+  }
+  // 閱讀器平常只載入一本書；這本屬於系列時，才在背景找下一集（檔名相近的先找，找到就停）
+  function findNextEp(B, books, done) {
+    const me = seriesOf(B);
+    if (!me || me.ep === null) return;
+    const near = (f) => { const k = keyOf(f); let n = 0; while (n < k.length && k[n] === B.key[n]) n++; return n; };
+    const files = (window.BOOK_FILES || []).filter((f) => keyOf(f) !== B.key).sort((a, b) => near(b) - near(a));
+    let best = null, bestEp = Infinity, i = 0;
+    const see = (b) => {
+      const s = seriesOf(b);
+      if (s && s.id === me.id && s.ep !== null && s.ep > me.ep && s.ep < bestEp && canShow(b)) { best = b; bestEp = s.ep; }
+    };
+    const next = () => {
+      if (bestEp === me.ep + 1 || i >= files.length) { if (best) done(best, bestEp); return; }
+      const f = files[i++], had = books.find((b) => b.key === keyOf(f));
+      if (had) { see(had); return next(); }
+      const el = loadOne(f, (b) => { el.remove(); see(b); next(); }, () => { el.remove(); next(); }); // 移除標籤：update.js 只需比對正在看的書
+    };
+    next();
+  }
+
   /* ---------- 書櫃頁 ---------- */
   // 封面畫不出來或格式不對的書只跳過那一本，不影響其他書
   function canShow(b) {
@@ -219,16 +260,15 @@
     } catch (e) { console.warn('[書櫃] 跳過 books/' + b.key + '.js：' + e.message); return false; }
   }
   function shelf(books) {
-    books = books.filter(canShow).reverse(); // 書單是舊→新，書櫃改成新書排最前面（單字庫仍照上架順序）
+    books = groupSeries(books.filter(canShow).reverse()); // 書單是舊→新，書櫃改成新書排最前面、同系列照集數排（單字庫仍照上架順序）
     const openVideo = initVideo();
     const total = new Set();
     books.forEach((b) => Object.keys(b.dict || {}).forEach((w) => total.add(w)));
     $('wordCount').textContent = total.size;
 
-    // 若某個標籤「所有書都有」或屬於頁數標籤（如 11 pages），不列入篩選與膠囊
+    // 頁數標籤（如 11 pages）用來顯示頁數
     const isPageTag = (t) => /^\d+\s*pages?$/i.test(String(t).trim());
-    const allTags = [...new Set(books.flatMap((b) => b.tags || []))]
-      .filter((t) => !isPageTag(t) && books.length > 1 && !books.every((b) => (b.tags || []).includes(t)));
+    const allTags = []; // 不顯示標籤選單和書卡標籤
     const toArr = (v) => Array.isArray(v) ? v : (v ? [v] : []);
     const metaOf = (b) => {
       const base = b.meta || {}, over = (window.BOOK_META || {})[b.key] || (window.BOOK_META || {})[b.id] || {};
@@ -302,6 +342,8 @@
         const i = books.indexOf(b), s = UserStore.getBookState(b.key), m = metaOf(b);
         const metaHtml = m.age.map((id) => `<span class="mtag mtag-age">${fmtOpt(id, ageLabels)}</span>`).join('')
           + m.genre.map((id) => `<span class="mtag mtag-genre">${fmtOpt(id, genreLabels)}</span>`).join('');
+        const se = seriesOf(b), seZh = se && se.ep !== null ? ` 第 ${se.ep} 集` : '';
+        const seriesHtml = se ? `<span class="mtag mtag-series">${esc(se.title)}${se.ep !== null ? ' · EP ' + se.ep : ''} <span class="cn">${esc(se.titleZh)}${seZh}</span></span>` : '';
         const extraTags = (b.tags || []).filter((t) => allTags.includes(t))
           .map((t) => `<span>${esc(t)}</span>`).join('');
         const pageTag = (b.tags || []).find((t) => isPageTag(t));
@@ -312,7 +354,7 @@
           <div class="cov">${b.cover(artFor(b))}<select class="st-badge ${s.status}" data-status="${esc(b.key)}" aria-label="Reading status 閱讀狀態">${stOpts(s)}</select></div>
           <div class="info">
             <div class="trow"><h2 class="btitle">${esc(b.title)}</h2><button class="share-ico" data-share="${esc(b.key)}" aria-label="Share 分享">${SHARE}</button><button class="fav-ico ${s.isFavorite ? 'on' : ''}" data-fav="${esc(b.key)}" aria-pressed="${!!s.isFavorite}" aria-label="Favorite 最愛">${HEART}</button></div><p class="zh cn">${esc(b.titleZh)}</p>
-            ${(metaHtml || extraTags) ? `<div class="tags">${metaHtml}${extraTags}</div>` : ''}
+            ${(seriesHtml || metaHtml || extraTags) ? `<div class="tags">${seriesHtml}${metaHtml}${extraTags}</div>` : ''}
             <p class="meta-line">${esc(metaLine)}</p>
             <div class="acts"><a class="read" href="reader.html?book=${encodeURIComponent(b.key)}">${s.status === 'reading' ? 'Continue <span class="cn">繼續讀</span>' : 'Read <span class="cn">讀繪本</span>'}</a>
             <button class="watch" data-i="${i}" ${b.video ? '' : 'hidden'}>Watch <span class="cn">看影片</span></button></div>
@@ -516,8 +558,11 @@
       btn.setAttribute('aria-pressed', done);
       btn.innerHTML = done ? '✓ Done <span class="cn">已讀完</span>' : 'Mark as done <span class="cn">標記已讀完</span>';
     }
+    // 下一集按鈕：有下一集、而且翻到最後一頁才出現
+    let nextEp = null;
+    const syncNext = () => { const a = $('nextEp'); if (a) a.hidden = !nextEp || cur !== B.pages.length - 1; };
     function mark(i) {
-      cur = i;
+      cur = i; syncNext();
       dots.querySelectorAll('.dot').forEach((d, k) => d.classList.toggle('on', k === i));
       if ($('first')) $('first').disabled = i === 0;
       $('prev').disabled = i === 0; $('next').disabled = i === B.pages.length - 1;
@@ -606,6 +651,15 @@
     const st = window.UserStore ? UserStore.getBookState(B.key) : null;
     if (st && st.status === 'reading' && st.lastPage > 0 && st.lastPage < B.pages.length) jump(st.lastPage);
     else mark(0);
+
+    findNextEp(B, books, (b, ep) => {
+      const a = $('nextEp'); if (!a) return;
+      nextEp = b;
+      a.href = 'reader.html?book=' + encodeURIComponent(b.key);
+      a.innerHTML = `<span><b>Next story: EP ${ep}</b> <span class="cn">下一集</span><br>${esc(b.title)} <span class="cn">${esc(b.titleZh || '')}</span></span><i aria-hidden="true">→</i>`;
+      a.onclick = () => { stopAuto(); if (synth) synth.cancel(); };
+      syncNext();
+    });
   }
 
   /* ---------- 啟動 ---------- */

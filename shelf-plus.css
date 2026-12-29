@@ -138,3 +138,11 @@ a.news-it:focus-visible { outline-offset: -3px; }
   [data-page=shelf] .cnbtn i { width: 30px; }
   [data-page=shelf] .cnbtn[aria-pressed=true] i::after { transform: translateX(8px); }
 }
+
+/* 系列：書卡標籤，以及閱讀器最後一頁的「下一集」按鈕 */
+.tags .mtag-series { background: #17432c; color: #fff; }
+.tags .mtag-series .cn { background: none; padding: 0; }
+.nextep { display: flex; align-items: center; justify-content: center; gap: 16px; width: fit-content; max-width: 100%; margin: 12px auto 0; padding: 10px 22px; border-radius: 14px; background: var(--fox); color: #fff; font-size: 17px; line-height: 1.4; text-decoration: none; }
+.nextep[hidden] { display: none; }
+.nextep i { font-style: normal; font-size: 24px; font-weight: 700; }
+.nextep:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }

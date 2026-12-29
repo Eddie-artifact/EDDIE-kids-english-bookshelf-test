@@ -4,6 +4,11 @@
    2. 未列於本檔的書，自動讀取書檔內選填的 meta 屬性（例：meta: { age: ['lv2'], genre: ['life'] }）
    3. 兩者皆未設定的新書，仍會出現在「全部」與「未分類」中，不會漏顯示
 
+   系列（選填）：同系列的書會排在一起、照集數排，讀到最後一頁會出現「下一集」
+   - 建議寫在書檔 meta：series: { id: 'princess-mina', title: 'Princess Mina', titleZh: '米娜公主', ep: 1 }
+   - 也可以寫在本檔 BOOK_META（優先），例：'princess-ep1-ruby': { series: { id: 'princess-mina', title: 'Princess Mina', titleZh: '米娜公主', ep: 1 } }
+   - 同系列每一集的 series.id 要完全相同，ep 填集數
+
    日後擴充提醒（階段二/三）：
    - 多排主題書架：可直接依 SHELF_TAXONOMY.genre 順序分排渲染
    - 分館/篩選連結：已支援網址參數 index.html?age=lv1 或 index.html?genre=fable
