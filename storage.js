@@ -47,17 +47,20 @@ window.UserStore = (function () {
       return true;
     },
     getBookState(bookId) {
-      return cur().books[bookId] || { status: 'unread', lastPage: 0, isFavorite: false, updatedAt: 0 };
+      // 已讀完由使用者自己按；其他自動判斷：停在第 1 頁＝未讀，翻過第 1 頁＝閱讀中
+      const b = { lastPage: 0, isFavorite: false, updatedAt: 0, ...cur().books[bookId] };
+      return { ...b, status: b.status === 'finished' ? 'finished' : b.lastPage > 0 ? 'reading' : 'unread' };
     },
     saveProgress(bookId, pageIdx) {
       const b = this.getBookState(bookId);
-      const status = b.status === 'finished' ? 'finished' : 'reading';
+      if (b.lastPage === pageIdx) return;
+      const status = b.status === 'finished' ? 'finished' : pageIdx > 0 ? 'reading' : 'unread';
       cur().books[bookId] = { ...b, status, lastPage: pageIdx, updatedAt: Date.now() };
       save();
     },
     setStatus(bookId, status) {
       const b = this.getBookState(bookId);
-      cur().books[bookId] = { ...b, status, updatedAt: Date.now() };
+      cur().books[bookId] = { ...b, status, lastPage: status === 'unread' ? 0 : b.lastPage, updatedAt: Date.now() };
       save();
     },
     toggleFinished(bookId) {

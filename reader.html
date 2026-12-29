@@ -11,18 +11,24 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="shelf-plus.css">
+<link rel="stylesheet" href="shelf-plus.css?v=20261228b">
 <style id="cast"></style>
 </head>
 <body data-page="reader">
 <header class="top"><div class="wrap">
   <a class="backbtn" href="index.html">← <b>Shelf</b><span class="cn">回書櫃</span></a>
-  <div class="tools"><button class="toolbtn" id="doneBtn" aria-pressed="false">○ <b>Done</b> <span class="cn">標記已讀</span></button><button class="toolbtn" id="favBtn" aria-pressed="false">♡ <b>Fav</b> <span class="cn">最愛</span></button><button class="toolbtn" id="shareBtn">🔗 <b>Share</b> <span class="cn">分享</span></button><a class="toolbtn" href="words.html">📚 <b>Word Bank</b><span class="cn">單字庫</span></a><button class="cnbtn" id="cnBtn" aria-pressed="false"><i></i>中文</button><button class="fullbtn" id="fullBtn" aria-label="全螢幕"><span aria-hidden="true">⛶</span><b>Full</b><span class="cn">全螢幕</span></button></div>
+  <div class="tools"><button class="toolbtn" id="favBtn" aria-pressed="false">♡ <b>Fav</b> <span class="cn">最愛</span></button><button class="toolbtn" id="shareBtn">🔗 <b>Share</b> <span class="cn">分享</span></button><a class="toolbtn" href="words.html">📚 <b>Word Bank</b><span class="cn">單字庫</span></a><button class="cnbtn" id="cnBtn" aria-pressed="false"><i></i>中文</button><button class="fullbtn" id="fullBtn" aria-label="全螢幕"><span aria-hidden="true">⛶</span><b>Full</b><span class="cn">全螢幕</span></button></div>
 </div></header>
 
 <div class="band"><div class="wrap">
-  <h1 id="title"></h1>
-  <p class="zh cn" id="titleZh"></p>
+  <div class="rhead">
+    <div><h1 id="title"></h1>
+    <p class="zh cn" id="titleZh"></p></div>
+    <div class="stbar" id="stBar">
+      <span class="stnow" id="stNow" role="status"></span>
+      <button class="tg" id="doneBtn" aria-pressed="false">○ Mark as done <span class="cn">標記已讀完</span></button>
+    </div>
+  </div>
   <div class="bar">
     <div class="seg" role="group" aria-label="Level">
       <button id="lv0" aria-pressed="true">Easy <span class="cn">入門</span></button>
@@ -36,6 +42,7 @@
   </div>
   <div class="pages" id="pages" tabindex="0" aria-label="Book pages"></div>
   <div class="nav">
+    <button id="first">⏮ Page 1 <span class="cn">第 1 頁</span></button>
     <button id="prev">← Back</button>
     <div class="dots" id="dots"></div>
     <button id="next">Next →</button>
@@ -84,7 +91,7 @@
 <script src="art.js"></script>
 <script src="pics.js"></script>
 <script>/* 每次都抓最新書單（GitHub Pages 會快取約 10 分鐘） */document.write('<script src="books/catalog.js?v=' + Date.now() + '"><\/script>');</script>
-<script src="storage.js"></script>
-<script src="app.js"></script>
+<script src="storage.js?v=20261228b"></script>
+<script src="app.js?v=20261228b"></script>
 </body>
 </html>

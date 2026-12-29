@@ -6,38 +6,58 @@
 
 .bk .cov { position: relative; }
 
-/* 左上角可點擊的閱讀狀態徽章 */
+/* 左上角閱讀狀態：依翻到的頁數自動顯示；點了可重設未讀或標已讀完 */
 .st-badge {
+  appearance: none; -webkit-appearance: none;
   position: absolute; top: 8px; left: 8px;
-  padding: 4px 10px; border-radius: 99px; border: 0;
-  font-size: 12px; font-weight: 700; line-height: 1.2;
-  color: #fff; background: rgba(23, 35, 28, 0.45);
-  backdrop-filter: blur(2px); cursor: pointer;
-  transition: transform 0.12s ease, background 0.15s ease;
+  min-height: 40px; padding: 4px 28px 4px 12px; border-radius: 99px; border: 0;
+  font: inherit; font-size: 13px; font-weight: 700; line-height: 1.2;
+  color: #fff; background-color: rgba(23, 35, 28, 0.72); cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23fff' stroke-width='1.8'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 11px center; background-size: 10px 6px;
 }
-.st-badge:hover { transform: scale(1.05); }
-.st-badge.reading { background: #d97706; }
-.st-badge.finished { background: #15803d; }
+.st-badge option { background: #fff; color: #1b2a21; }
+.st-badge:focus-visible { outline: 3px solid var(--tiger); outline-offset: 2px; }
+.st-badge.reading { background-color: #b45309; }
+.st-badge.finished { background-color: #15803d; }
 
-/* 右上角無底色俐落愛心 */
+/* 最愛：放在書名右側的白底上 */
+.trow { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.trow .btitle { padding-top: 6px; min-width: 0; }
 .fav-ico {
-  position: absolute; top: 6px; right: 6px;
-  width: 36px; height: 36px; padding: 0; margin: 0;
-  border: 0; background: transparent;
+  flex: 0 0 44px; width: 44px; height: 44px; min-height: 44px; padding: 0; margin: -4px -8px 0 0;
+  border: 0; background: transparent; color: var(--soft);
   display: inline-flex; align-items: center; justify-content: center;
-  font-size: 26px; line-height: 1; color: #fff; cursor: pointer;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55), 0 0 2px rgba(0, 0, 0, 0.35);
-  transition: transform 0.15s ease;
+  cursor: pointer;
 }
-.fav-ico:hover { transform: scale(1.15); }
-.fav-ico.on {
-  color: #e11d48;
-  text-shadow: 0 0 3px #fff, 0 0 6px #fff, 0 1px 4px rgba(0, 0, 0, 0.35);
+.hico { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.on > .hico, [aria-pressed=true] > .hico { fill: currentColor; }
+#favBtn .hico { width: 20px; height: 20px; }
+#favBtn[aria-pressed=true] .hico { color: #ff7a90; }
+.fav-ico:hover, .fav-ico.on { color: #e11d48; }
+
+/* 閱讀器：書名列右側的目前狀態、已讀完按鈕，以及第 1 頁按鈕 */
+.rhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 10px; }
+.stbar { display: flex; align-items: center; gap: 10px; }
+.stnow { padding: 5px 12px; border-radius: 99px; font-size: 14px; font-weight: 700; color: #cfe0d3; border: 1px solid #4f7d60; white-space: nowrap; }
+.stnow[hidden] { display: none; }
+.stnow.reading { background: #b45309; border-color: #b45309; color: #fff; }
+#doneBtn { white-space: nowrap; }
+#doneBtn[aria-pressed=true] { background: #15803d; color: #fff; }
+@media (max-width: 560px) {
+  .nav { flex-wrap: wrap; }
+  .nav .dots { order: -1; flex-basis: 100%; }
+  .nav button { flex: 1; min-width: 0; padding: 6px 8px; }
 }
 
-/* 閱讀器頂部「已讀完」按鈕啟動態 */
-#doneBtn[aria-pressed="true"] {
-  background: #15803d; color: #fff; border-color: #15803d;
+/* 閱讀器上方按鈕多，窄畫面收短文字，避免重疊 */
+@media (max-width: 1000px) {
+  [data-page=reader] .toolbtn .cn, [data-page=reader] .fullbtn .cn { display: none; }
+}
+@media (max-width: 560px) {
+  [data-page=reader] .tools { gap: 5px; }
+  [data-page=reader] .tools > * { flex-shrink: 0; padding: 8px; font-size: 14px; }
+  [data-page=reader] .backbtn { flex-shrink: 0; padding: 8px; font-size: 14px; }
 }
 
 /* 多 Profile 管理視窗 */

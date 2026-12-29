@@ -7,6 +7,9 @@
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   };
 
+  // 最愛愛心：空心、實心是同一個圖形，只差填色（.hico，填色在 shelf-plus.css）
+  const HEART = '<svg class="hico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.2 15.4 2.5 12 2.5 8.4 2.5 5.6 4.700 3.500 7.300 3.500c1.900 0 3.700 1.100 4.700 2.900 1-1.800 2.800-2.900 4.700-2.900 2.600 0 4.800 2.100 4.800 4.900 0 3.600-2.700 7-9.500 12.100z"/></svg>';
+
   /* ---------- 中文輔助切換（整站共用，會記住） ---------- */
   function initCn() {
     const btn = $('cnBtn');
@@ -208,8 +211,7 @@
     } catch (e) { console.warn('[書櫃] 跳過 books/' + b.key + '.js：' + e.message); return false; }
   }
   function shelf(books) {
-    books = books.filter(canShow).reverse();
-    // books = books.filter(canShow);
+    books = books.filter(canShow).reverse(); // 書單是舊→新，書櫃改成新書排最前面（單字庫仍照上架順序）
     const openVideo = initVideo();
     const total = new Set();
     books.forEach((b) => Object.keys(b.dict || {}).forEach((w) => total.add(w)));
@@ -257,11 +259,10 @@
       finished: { id: 'finished', en: 'Done',        zh: '已讀完' },
       fav:      { id: 'fav',      en: '♥ Favorites', zh: '♥ 最愛' }
     };
-    const badgeTxt = {
-      unread: '○ Unread <span class="cn">未讀</span>',
-      reading: 'Reading <span class="cn">閱讀中</span>',
-      finished: '✓ Done <span class="cn">已讀</span>'
-    };
+    // 標籤選單：「閱讀中」由翻頁自動判斷，只在目前是閱讀中、或取消已讀完會回到閱讀中時才列出
+    const stOpts = (st) => [['unread', '○ Unread', '未讀'], ['reading', 'Reading', '閱讀中'], ['finished', '✓ Done', '已讀完']]
+      .filter(([v]) => v !== 'reading' || st.lastPage > 0)
+      .map(([v, en, zh]) => `<option value="${v}"${v === st.status ? ' selected' : ''}>${en}${isCn() ? ' ' + zh : ''}</option>`).join('');
 
     const draw = () => {
       const fb = $('filterBar');
@@ -300,10 +301,9 @@
         const wordNum = Object.keys(b.dict || {}).length;
         const metaLine = [pageNum ? `${pageNum} pages` : '', `${wordNum} words`].filter(Boolean).join(' · ');
         return `<article class="bk">
-          <div class="cov">${b.cover(artFor(b))}<button class="st-badge ${s.status}" data-done="${esc(b.key)}" title="Toggle Done 切換已讀狀態">${badgeTxt[s.status]}</button>
-          <button class="fav-ico ${s.isFavorite ? 'on' : ''}" data-fav="${esc(b.key)}" aria-label="Favorite">${s.isFavorite ? '♥' : '♡'}</button></div>
+          <div class="cov">${b.cover(artFor(b))}<select class="st-badge ${s.status}" data-status="${esc(b.key)}" aria-label="Reading status 閱讀狀態">${stOpts(s)}</select></div>
           <div class="info">
-            <h2 class="btitle">${esc(b.title)}</h2><p class="zh cn">${esc(b.titleZh)}</p>
+            <div class="trow"><h2 class="btitle">${esc(b.title)}</h2><button class="fav-ico ${s.isFavorite ? 'on' : ''}" data-fav="${esc(b.key)}" aria-pressed="${!!s.isFavorite}" aria-label="Favorite 最愛">${HEART}</button></div><p class="zh cn">${esc(b.titleZh)}</p>
             ${(metaHtml || extraTags) ? `<div class="tags">${metaHtml}${extraTags}</div>` : ''}
             <p class="meta-line">${esc(metaLine)}</p>
             <div class="acts"><a class="read" href="reader.html?book=${encodeURIComponent(b.key)}">${s.status === 'reading' ? 'Continue <span class="cn">繼續讀</span>' : 'Read <span class="cn">讀繪本</span>'}</a>
@@ -328,9 +328,11 @@
     }
     $('shelf').onclick = (e) => {
       if (e.target.closest('[data-reset]')) { resetFilters(); draw(); return; }
-      const d = e.target.closest('.st-badge'); if (d) { UserStore.toggleFinished(d.dataset.done); draw(); return; }
       const f = e.target.closest('.fav-ico'); if (f) { UserStore.toggleFavorite(f.dataset.fav); draw(); return; }
       const w = e.target.closest('.watch'); if (w) openVideo(books[+w.dataset.i]);
+    };
+    $('shelf').onchange = (e) => {
+      const d = e.target.closest('.st-badge'); if (d) { d.value === 'reading' ? UserStore.toggleFinished(d.dataset.status) : UserStore.setStatus(d.dataset.status, d.value); draw(); }
     };
     let lastCn = isCn();
     if (window.MutationObserver) {
@@ -420,11 +422,21 @@
       $('slowBtn').setAttribute('aria-pressed', slow);
     }
     function go(i) { i = Math.max(0, Math.min(B.pages.length - 1, i)); $('pg' + i).scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' }); }
+    function jump(i) { const p = $('pg' + i); pages.scrollTo({ left: pages.scrollLeft + p.getBoundingClientRect().left - pages.getBoundingClientRect().left, behavior: 'instant' }); mark(i); }
+    function syncSt() {
+      const now = $('stNow'), btn = $('doneBtn'); if (!now || !btn) return;
+      const st = UserStore.getBookState(B.key).status, done = st === 'finished';
+      now.hidden = done; now.className = 'stnow ' + st;
+      now.innerHTML = st === 'reading' ? 'Reading <span class="cn">閱讀中</span>' : '○ Unread <span class="cn">未讀</span>';
+      btn.setAttribute('aria-pressed', done);
+      btn.innerHTML = done ? '✓ Done <span class="cn">已讀完</span>' : 'Mark as done <span class="cn">標記已讀完</span>';
+    }
     function mark(i) {
       cur = i;
       dots.querySelectorAll('.dot').forEach((d, k) => d.classList.toggle('on', k === i));
+      if ($('first')) $('first').disabled = i === 0;
       $('prev').disabled = i === 0; $('next').disabled = i === B.pages.length - 1;
-      if (window.UserStore) UserStore.saveProgress(B.key, i);
+      if (window.UserStore) { UserStore.saveProgress(B.key, i); syncSt(); }
     }
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) mark(+e.target.id.slice(2)); }), { root: pages, threshold: 0.6 });
     B.pages.forEach((_, i) => io.observe($('pg' + i)));
@@ -470,6 +482,7 @@
       if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
     });
+    if ($('first')) $('first').onclick = () => { stopAuto(); if (synth) synth.cancel(); jump(0); };
     $('prev').onclick = () => go(cur - 1); $('next').onclick = () => go(cur + 1);
     $('lv0').onclick = () => { lv = 0; store.set('shelf-lv', '0'); renderText(); };
     $('lv1').onclick = () => { lv = 1; store.set('shelf-lv', '1'); renderText(); };
@@ -495,18 +508,10 @@
 
     $('plan').innerHTML = (B.plan || []).map((d) => `<div class="step"><b>${esc(d[0])}</b><p>${esc(d[1])}</p></div>`).join('');
 
-    const doneBtn = $('doneBtn'), favBtn = $('favBtn'), shareBtn = $('shareBtn');
-    if (doneBtn && window.UserStore) {
-      const syncDone = (st) => {
-        const on = st === 'finished';
-        doneBtn.setAttribute('aria-pressed', on);
-        doneBtn.innerHTML = `${on ? '✓' : '○'} <b>Done</b> <span class="cn">${on ? '已讀完' : '標記已讀'}</span>`;
-      };
-      syncDone(UserStore.getBookState(B.key).status);
-      doneBtn.onclick = () => syncDone(UserStore.toggleFinished(B.key));
-    }
+    const favBtn = $('favBtn'), shareBtn = $('shareBtn');
+    if ($('doneBtn')) $('doneBtn').onclick = () => { UserStore.toggleFinished(B.key); syncSt(); };
     if (favBtn && window.UserStore) {
-      const syncFav = (on) => { favBtn.setAttribute('aria-pressed', on); favBtn.innerHTML = `${on ? '♥' : '♡'} <b>Fav</b> <span class="cn">最愛</span>`; };
+      const syncFav = (on) => { favBtn.setAttribute('aria-pressed', on); favBtn.innerHTML = `${HEART} <b>Fav</b> <span class="cn">最愛</span>`; };
       syncFav(UserStore.getBookState(B.key).isFavorite);
       favBtn.onclick = () => syncFav(UserStore.toggleFavorite(B.key));
     }
@@ -518,11 +523,13 @@
 
     renderText();
     const st = window.UserStore ? UserStore.getBookState(B.key) : null;
-    if (st && st.status === 'reading' && st.lastPage > 0 && st.lastPage < B.pages.length) { mark(st.lastPage); setTimeout(() => go(st.lastPage), 120); }
+    if (st && st.status === 'reading' && st.lastPage > 0 && st.lastPage < B.pages.length) jump(st.lastPage);
     else mark(0);
   }
 
   /* ---------- 啟動 ---------- */
+  // 用瀏覽器「上一頁」回來時，重新讀取最新的閱讀狀態
+  window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
   initCn(); initFull(); initProfile();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   const page = document.body.dataset.page, isReader = page === 'reader', want = new URLSearchParams(location.search).get('book');
