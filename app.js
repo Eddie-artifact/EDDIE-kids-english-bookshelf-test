@@ -9,6 +9,7 @@
 
   // 最愛愛心：空心、實心是同一個圖形，只差填色（.hico，填色在 shelf-plus.css）
   const HEART = '<svg class="hico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.2 15.4 2.5 12 2.5 8.4 2.5 5.6 4.700 3.500 7.300 3.500c1.900 0 3.700 1.100 4.700 2.900 1-1.800 2.800-2.900 4.700-2.900 2.600 0 4.800 2.100 4.800 4.900 0 3.600-2.700 7-9.500 12.100z"/></svg>';
+  const SHARE = '<svg class="hico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.8"/><circle cx="6" cy="12" r="2.8"/><circle cx="18" cy="19" r="2.8"/><path d="M8.5 10.6l7-4.2M8.5 13.4l7 4.2"/></svg>';
 
   // 流量統計（extras.js；沒設定時什麼都不做）
   const track = (...a) => { if (window.SiteExtras) SiteExtras.track(...a); };
@@ -37,8 +38,11 @@
   function initProfile() {
     const btn = $('profBtn'), dlg = $('profDlg');
     if (!btn || !window.UserStore) return;
-    const AVATARS = ['🐻', '🐰', '🦊', '🐼', '🦁', '🐸', '🦄', '🐱', '🐶', '🦕'];
-    const syncBtn = () => { const p = UserStore.getActiveProfile(); btn.innerHTML = `${p.avatar} <b>${esc(p.name)}</b>`; };
+    // 頭像圖在 avatars.js；檔案沒載入時退回原本的 emoji
+    const AV = window.Avatars, AVATARS = AV ? AV.keys : ['🐻', '🐰', '🦊', '🐼', '🦁', '🐸', '🦄', '🐱', '🐶', '🦕'];
+    const avHtml = (a) => AV ? AV.html(a) : esc(a);
+    const avLabel = (a) => esc(AV ? AV.label(a) : a);
+    const syncBtn = () => { const p = UserStore.getActiveProfile(); btn.innerHTML = `${avHtml(p.avatar)} <b>${esc(p.name)}</b>`; };
 
     let editId = null, pickedAv = AVATARS[0];
     const renderDlg = () => {
@@ -52,14 +56,14 @@
         <h3>Choose Reader <span class="cn">選擇小讀者</span></h3>
         <div class="prof-list">${list.map((p) => `
           <div class="prof-row">
-            <button class="chip ${p.id === cur ? 'on' : ''}" data-pid="${p.id}">${p.avatar} ${esc(p.name)}</button>
+            <button class="chip ${p.id === cur ? 'on' : ''}" data-pid="${p.id}">${avHtml(p.avatar)} ${esc(p.name)}</button>
             <button class="prof-act" data-edit="${p.id}" title="Edit 編輯" aria-label="Edit">✎</button>
             ${list.length > 1 ? `<button class="prof-act del" data-del="${p.id}" title="Delete 刪除" aria-label="Delete">✕</button>` : ''}
           </div>`).join('')}
         </div>
         <div class="sub-hd">${editing ? `Edit "${esc(editing.name)}" <span class="cn">編輯</span>` : 'Add Reader <span class="cn">新增小讀者</span>'}</div>
-        <div class="av-pick">${AVATARS.map((a) =>
-          `<button type="button" class="av-opt ${a === pickedAv ? 'on' : ''}" data-av="${a}">${a}</button>`
+        <div class="av-pick">${(AVATARS.includes(pickedAv) ? AVATARS : [...AVATARS, pickedAv]).map((a) =>
+          `<button type="button" class="av-opt ${a === pickedAv ? 'on' : ''}" data-av="${esc(a)}" aria-pressed="${a === pickedAv}" aria-label="${avLabel(a)}" title="${avLabel(a)}">${avHtml(a)}</button>`
         ).join('')}</div>
         <div class="prof-add">
           <input id="profNameInput" value="${editing ? esc(editing.name) : ''}" placeholder="Name (e.g. Mia / 妹妹)">
@@ -92,7 +96,7 @@
       });
       dlg.querySelectorAll('[data-av]').forEach((b) => b.onclick = () => {
         pickedAv = b.dataset.av;
-        dlg.querySelectorAll('[data-av]').forEach((x) => x.classList.toggle('on', x === b));
+        dlg.querySelectorAll('[data-av]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
       });
       $('saveProfBtn').onclick = () => {
         const name = $('profNameInput').value.trim(); if (!name) return;
@@ -307,7 +311,7 @@
         return `<article class="bk">
           <div class="cov">${b.cover(artFor(b))}<select class="st-badge ${s.status}" data-status="${esc(b.key)}" aria-label="Reading status 閱讀狀態">${stOpts(s)}</select></div>
           <div class="info">
-            <div class="trow"><h2 class="btitle">${esc(b.title)}</h2><button class="fav-ico ${s.isFavorite ? 'on' : ''}" data-fav="${esc(b.key)}" aria-pressed="${!!s.isFavorite}" aria-label="Favorite 最愛">${HEART}</button></div><p class="zh cn">${esc(b.titleZh)}</p>
+            <div class="trow"><h2 class="btitle">${esc(b.title)}</h2><button class="share-ico" data-share="${esc(b.key)}" aria-label="Share 分享">${SHARE}</button><button class="fav-ico ${s.isFavorite ? 'on' : ''}" data-fav="${esc(b.key)}" aria-pressed="${!!s.isFavorite}" aria-label="Favorite 最愛">${HEART}</button></div><p class="zh cn">${esc(b.titleZh)}</p>
             ${(metaHtml || extraTags) ? `<div class="tags">${metaHtml}${extraTags}</div>` : ''}
             <p class="meta-line">${esc(metaLine)}</p>
             <div class="acts"><a class="read" href="reader.html?book=${encodeURIComponent(b.key)}">${s.status === 'reading' ? 'Continue <span class="cn">繼續讀</span>' : 'Read <span class="cn">讀繪本</span>'}</a>
@@ -333,6 +337,7 @@
     $('shelf').onclick = (e) => {
       if (e.target.closest('[data-reset]')) { resetFilters(); draw(); return; }
       const f = e.target.closest('.fav-ico'); if (f) { UserStore.toggleFavorite(f.dataset.fav); draw(); return; }
+      const sh = e.target.closest('.share-ico'); if (sh) { shareBook(books.find((b) => b.key === sh.dataset.share)); return; }
       const w = e.target.closest('.watch'); if (w) openVideo(books[+w.dataset.i]);
     };
     $('shelf').onchange = (e) => {
@@ -348,6 +353,13 @@
     window.addEventListener('profilechange', draw);
     draw();
     books.forEach((b, i) => hasVideo(b, (ok) => { if (ok) { const btn = document.querySelector(`.watch[data-i="${i}"]`); if (btn) btn.hidden = false; } }));
+  }
+
+  // 分享單本書的連結：手機開系統分享選單，電腦複製連結
+  function shareBook(b) {
+    const url = new URL('reader.html?book=' + encodeURIComponent(b.key), location.href).href;
+    if (navigator.share) navigator.share({ title: b.title, url }).catch(() => {});
+    else navigator.clipboard.writeText(url).then(() => alert('Link copied! 已複製繪本連結！'), () => prompt('Copy this link 請複製連結', url));
   }
 
   /* ---------- 🔔 最新消息：news.js 由 GitHub Actions 自動產生，公告寫在 news-notes.txt ---------- */
@@ -435,7 +447,7 @@
     const B = books.find((b) => b.key === id || b.id === id) || books[0];
     if (!B) { // 書已刪除，或離線且沒存過：只留說明和回書櫃按鈕
       document.title = $('title').textContent = 'Book not found 找不到這本書';
-      document.querySelectorAll('.band .wrap > :not(.rhead), #stBar, #favBtn, #shareBtn, body > section').forEach((el) => { el.style.display = 'none'; });
+      document.querySelectorAll('.band .wrap > :not(.rhead), #stBar, #favBtn, body > section').forEach((el) => { el.style.display = 'none'; });
       const p = document.createElement('p');
       p.style.cssText = 'margin:16px 0 24px;color:#fff';
       p.innerHTML = 'It may have been removed, or you are offline.<br>這本書可能已下架，或目前沒有網路。<br><br><a class="toolbtn" style="display:inline-flex;min-height:48px;text-decoration:none" href="index.html">← Back to shelf 回書櫃</a>';
@@ -565,18 +577,13 @@
 
     $('plan').innerHTML = (B.plan || []).map((d) => `<div class="step"><b>${esc(d[0])}</b><p>${esc(d[1])}</p></div>`).join('');
 
-    const favBtn = $('favBtn'), shareBtn = $('shareBtn');
+    const favBtn = $('favBtn');
     if ($('doneBtn')) $('doneBtn').onclick = () => { UserStore.toggleFinished(B.key); syncSt(); };
     if (favBtn && window.UserStore) {
       const syncFav = (on) => { favBtn.setAttribute('aria-pressed', on); favBtn.innerHTML = `${HEART} <b>Fav</b> <span class="cn">最愛</span>`; };
       syncFav(UserStore.getBookState(B.key).isFavorite);
       favBtn.onclick = () => syncFav(UserStore.toggleFavorite(B.key));
     }
-    if (shareBtn) shareBtn.onclick = () => {
-      const url = location.href;
-      if (navigator.share) navigator.share({ title: B.title, url }).catch(() => {});
-      else navigator.clipboard.writeText(url).then(() => alert('Link copied! 已複製繪本連結！'));
-    };
 
     renderText();
     const st = window.UserStore ? UserStore.getBookState(B.key) : null;

@@ -21,15 +21,18 @@
 .st-badge.reading { background-color: #b45309; }
 .st-badge.finished { background-color: #15803d; }
 
-/* 最愛：放在書名右側的白底上 */
+/* 分享、最愛：放在書名右側的白底上，各 44px 方便手指點 */
 .trow { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-.trow .btitle { padding-top: 6px; min-width: 0; }
-.fav-ico {
+.trow .btitle { flex: 1; padding-top: 6px; min-width: 0; overflow-wrap: anywhere; }
+.fav-ico, .share-ico {
   flex: 0 0 44px; width: 44px; height: 44px; min-height: 44px; padding: 0; margin: -4px -8px 0 0;
   border: 0; background: transparent; color: var(--soft);
   display: inline-flex; align-items: center; justify-content: center;
   cursor: pointer;
 }
+.share-ico { margin-right: -4px; }
+.share-ico .hico { width: 34px; height: 34px; }
+.share-ico:hover { color: #17432c; }
 .hico { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
 .on > .hico, [aria-pressed=true] > .hico { fill: currentColor; }
 #favBtn .hico { width: 20px; height: 20px; }
@@ -76,14 +79,23 @@
 .prof-act:hover { background: #f3ede0; }
 .prof-act.del:hover { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
 
-.av-pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.av-pick { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; width: 100%; margin: 8px 0; }
 .av-opt {
-  width: 36px; height: 36px; padding: 0; border-radius: 10px;
-  border: 2px solid #e5dfd1; background: #fff; font-size: 20px;
+  position: relative; aspect-ratio: 1; padding: 0; border-radius: 14px;
+  border: 0; background: #fff; font-size: 32px; line-height: 1;
   display: inline-flex; align-items: center; justify-content: center;
   cursor: pointer;
 }
-.av-opt.on { border-color: #17432c; background: #e8f3ec; }
+.av-opt.on { box-shadow: 0 0 0 2px var(--card), 0 0 0 5px #17432c; }
+.av-opt.on::after {
+  content: "✓"; position: absolute; right: -7px; top: -7px;
+  width: 20px; height: 20px; border-radius: 50%; background: #17432c; color: #fff;
+  font: 700 13px/20px sans-serif; text-align: center;
+}
+.av { display: block; width: 100%; height: 100%; border-radius: 14px; }
+.toolbtn .av { display: inline-block; width: 26px; height: 26px; border-radius: 8px; vertical-align: middle; margin: -4px 2px -4px 0; }
+.prof-row .chip .av { display: inline-block; width: 32px; height: 32px; border-radius: 10px; vertical-align: middle; margin: -4px 4px -4px -4px; }
+@media (max-width: 560px) { .av-pick { grid-template-columns: repeat(4, 1fr); } }
 
 .prof-add { display: flex; gap: 6px; margin: 8px 0; }
 .prof-add input { flex: 1; padding: 6px 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; }
