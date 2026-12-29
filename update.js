@@ -14,6 +14,8 @@
 
   async function getText(url, cache) {
     const res = await fetch(url, { cache, headers: CHECK });
+    // 書檔不見＝書被刪掉，算有更新；其他錯誤（離線、部署中）一律當作查不到，下次再查
+    if (res.status === 404 && new URL(url).pathname.includes('/books/') && !/\/catalog\.js$/.test(new URL(url).pathname)) return '(deleted)';
     if (!res.ok) throw new Error(res.status + ' ' + url);
     return res.text();
   }

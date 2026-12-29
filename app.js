@@ -390,7 +390,15 @@
   function reader(books) {
     const id = new URLSearchParams(location.search).get('book');
     const B = books.find((b) => b.key === id || b.id === id) || books[0];
-    if (!B) { $('title').textContent = 'Book not found'; return; }
+    if (!B) { // 書已刪除，或離線且沒存過：只留說明和回書櫃按鈕
+      document.title = $('title').textContent = 'Book not found 找不到這本書';
+      document.querySelectorAll('.band .wrap > :not(.rhead), #stBar, #favBtn, #shareBtn, body > section').forEach((el) => { el.style.display = 'none'; });
+      const p = document.createElement('p');
+      p.style.cssText = 'margin:16px 0 24px;color:#fff';
+      p.innerHTML = 'It may have been removed, or you are offline.<br>這本書可能已下架，或目前沒有網路。<br><br><a class="toolbtn" style="display:inline-flex;min-height:48px;text-decoration:none" href="index.html">← Back to shelf 回書櫃</a>';
+      document.querySelector('.rhead').after(p);
+      return;
+    }
     document.title = B.title;
     track('book/' + B.key, '繪本：' + (B.titleZh || B.title));
     $('title').textContent = B.title;

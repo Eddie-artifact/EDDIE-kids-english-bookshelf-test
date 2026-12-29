@@ -29,6 +29,8 @@ self.addEventListener('fetch', (e) => {
       saveDone = caches.open(CACHE)
         .then((c) => c.put(key, copy))
         .catch(() => {});
+    } else if (res.status === 404 && url.pathname.startsWith(new URL('books/', self.registration.scope).pathname)) {
+      saveDone = caches.open(CACHE).then((c) => c.delete(key)).catch(() => {}); // 書已刪除：離線存檔也拿掉
     }
     return res;
   });
