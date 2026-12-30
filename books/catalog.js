@@ -8,5 +8,7 @@ window.BOOK_FILES = [
   "books/strawberry-vampire.js",
   "books/cinderella.js",
   "books/cinderella_GM.js",
-  "books/sleepy-little-cloud.js"
+  "books/sleepy-little-cloud.js",
+  "books/princess-ep1-ruby.js",
+  "books/princess-ep2-pearl.js"
 ];
