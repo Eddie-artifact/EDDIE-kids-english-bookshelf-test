@@ -823,31 +823,9 @@
 
   /* ---------- 啟動 ---------- */
   const page = document.body.dataset.page, isReader = page === 'reader', want = new URLSearchParams(location.search).get('book');
-  // 回到瀏覽器保留的上一頁時：書櫃直接沿用，只重讀閱讀紀錄並重畫（有沒有新書由 update.js 在背景查）；其他頁重新載入
-  window.addEventListener('pageshow', (e) => {
-    if (!e.persisted) return;
-    if (page !== 'shelf' || !window.UserStore || !UserStore.reload) return location.reload();
-    document.querySelectorAll('dialog[open]').forEach((d) => d.close());
-    UserStore.reload(); // 會發出 profilechange，書櫃和讀者按鈕跟著重畫
-    initCn();
-    track('shelf', '書櫃首頁');
-  });
-  // 按「回書櫃」時，書櫃若就在前面的瀏覽紀錄裡，就退回那一頁（不用重新下載），否則照一般連結開
-  const isShelfUrl = (u) => { const a = new URL(u, location.href); return a.origin === location.origin && a.pathname.replace(/index\.html$/, '') === new URL('./', location.href).pathname; };
-  document.addEventListener('click', (e) => {
-    const a = e.target.closest('a[href="index.html"]');
-    if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-    const nav = window.navigation;
-    if (nav && nav.entries && nav.currentEntry) {
-      const hit = nav.entries().slice(0, nav.currentEntry.index).reverse().find((x) => x.url && isShelfUrl(x.url));
-      if (hit) { e.preventDefault(); nav.traverseTo(hit.key).finished.catch(() => {}); }
-    } else if (document.referrer && isShelfUrl(document.referrer) && history.length > 1) { // 較舊的瀏覽器：只在上一頁就是書櫃時
-      e.preventDefault();
-      const t = setTimeout(() => { location.href = a.href; }, 1000); // 退不回去時的保險
-      window.addEventListener('pagehide', () => clearTimeout(t), { once: true });
-      history.back();
-    }
-  });
+  // 用瀏覽器「上一頁」回來時，重新讀取最新的閱讀狀態
+  window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
+  // 「回書櫃」就是一般連結，不要用程式攔截改成退回上一頁：iOS 上曾經按了回不去
   initCn(); initFull(); initProfile();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   loadBooks(isReader && /^[\w-]+$/.test(want || '') ? want : null, (books) => {

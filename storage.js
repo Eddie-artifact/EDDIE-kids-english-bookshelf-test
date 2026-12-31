@@ -17,7 +17,6 @@ window.UserStore = (function () {
   const wordsOf = () => { const o = cur().words || {}; return { saved: o.saved || {}, miss: o.miss || {}, last: o.last || [] }; }; // 舊資料沒有這個欄位
 
   return {
-    reload() { data = load(); window.dispatchEvent(new CustomEvent('profilechange')); }, // 別的頁面改過紀錄後重讀
     getProfiles: () => Object.values(data.profiles),
     getActiveProfile: () => cur(),
     switchProfile(id) {
