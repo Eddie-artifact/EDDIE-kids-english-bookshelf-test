@@ -164,9 +164,10 @@
 
   /* ---------- 載入書本資料：books/catalog.js 由 GitHub Actions 自動產生（依上架時間排序）---------- */
   const keyOf = (f) => f.split('/').pop().replace(/\.js$/, '');
+  const bookUrl = (file) => file + '?v=' + Math.floor(Date.now() / 60000); // 避開 GitHub Pages 約 10 分鐘的快取
   function loadOne(file, ok, miss) {
     const before = (window.BOOKS = window.BOOKS || []).length, s = document.createElement('script');
-    s.src = file + '?v=' + Math.floor(Date.now() / 60000); // 避開 GitHub Pages 約 10 分鐘的快取
+    s.src = bookUrl(file);
     s.onload = () => { const b = window.BOOKS[before]; if (b) { b.key = keyOf(file); ok(b); } else miss(); };
     s.onerror = miss;
     document.body.appendChild(s);
@@ -175,10 +176,18 @@
   function loadBooks(only, done) {
     window.BOOKS = window.BOOKS || [];
     if (only) return loadOne('books/' + only + '.js', () => done(window.BOOKS), () => done(window.BOOKS));
+    // 所有書同時下載（一本一本排隊的話，書越多越慢）；async = false 讓瀏覽器仍照書單順序執行
     const files = window.BOOK_FILES || [];
-    let i = 0;
-    const next = () => { if (i >= files.length) return done(window.BOOKS); loadOne(files[i++], next, next); };
-    next();
+    let left = files.length, n = window.BOOKS.length;
+    if (!left) return done(window.BOOKS);
+    const end = () => { if (!--left) done(window.BOOKS); };
+    files.forEach((file) => {
+      const s = document.createElement('script');
+      s.async = false; s.src = bookUrl(file);
+      s.onload = () => { const b = window.BOOKS[n]; if (b) b.key = keyOf(file); n = window.BOOKS.length; end(); }; // 執行完一本就觸發，才輪到下一本
+      s.onerror = end;
+      document.body.appendChild(s);
+    });
   }
   // 目前書櫃上的書（已下架的書不算進「讀完幾本」）
   const shelfKeys = () => (window.BOOK_FILES || []).map(keyOf);
@@ -813,11 +822,34 @@
   }
 
   /* ---------- 啟動 ---------- */
-  // 用瀏覽器「上一頁」回來時，重新讀取最新的閱讀狀態
-  window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
+  const page = document.body.dataset.page, isReader = page === 'reader', want = new URLSearchParams(location.search).get('book');
+  // 回到瀏覽器保留的上一頁時：書櫃直接沿用，只重讀閱讀紀錄並重畫（有沒有新書由 update.js 在背景查）；其他頁重新載入
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    if (page !== 'shelf' || !window.UserStore || !UserStore.reload) return location.reload();
+    document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+    UserStore.reload(); // 會發出 profilechange，書櫃和讀者按鈕跟著重畫
+    initCn();
+    track('shelf', '書櫃首頁');
+  });
+  // 按「回書櫃」時，書櫃若就在前面的瀏覽紀錄裡，就退回那一頁（不用重新下載），否則照一般連結開
+  const isShelfUrl = (u) => { const a = new URL(u, location.href); return a.origin === location.origin && a.pathname.replace(/index\.html$/, '') === new URL('./', location.href).pathname; };
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href="index.html"]');
+    if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const nav = window.navigation;
+    if (nav && nav.entries && nav.currentEntry) {
+      const hit = nav.entries().slice(0, nav.currentEntry.index).reverse().find((x) => x.url && isShelfUrl(x.url));
+      if (hit) { e.preventDefault(); nav.traverseTo(hit.key).finished.catch(() => {}); }
+    } else if (document.referrer && isShelfUrl(document.referrer) && history.length > 1) { // 較舊的瀏覽器：只在上一頁就是書櫃時
+      e.preventDefault();
+      const t = setTimeout(() => { location.href = a.href; }, 1000); // 退不回去時的保險
+      window.addEventListener('pagehide', () => clearTimeout(t), { once: true });
+      history.back();
+    }
+  });
   initCn(); initFull(); initProfile();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
-  const page = document.body.dataset.page, isReader = page === 'reader', want = new URLSearchParams(location.search).get('book');
   loadBooks(isReader && /^[\w-]+$/.test(want || '') ? want : null, (books) => {
     if (!isReader) track(page === 'words' ? 'words' : 'shelf', page === 'words' ? '單字遊戲' : '書櫃首頁');
     if (isReader) reader(books); else if (page === 'words') words(books); else { shelf(books); initNews(books.filter(canShow)); }

@@ -6,16 +6,18 @@ window.UserStore = (function () {
     activeProfileId: 'p_default',
     profiles: { p_default: { id: 'p_default', name: '小讀者', avatar: '🐻', books: {} } }
   });
-  let data = (() => {
+  const load = () => {
     try { return Object.assign(def(), JSON.parse(localStorage.getItem(KEY) || 'null')); }
     catch (e) { return def(); }
-  })();
+  };
+  let data = load();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
   const cur = () => data.profiles[data.activeProfileId] || Object.values(data.profiles)[0];
   const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const wordsOf = () => { const o = cur().words || {}; return { saved: o.saved || {}, miss: o.miss || {}, last: o.last || [] }; }; // 舊資料沒有這個欄位
 
   return {
+    reload() { data = load(); window.dispatchEvent(new CustomEvent('profilechange')); }, // 別的頁面改過紀錄後重讀
     getProfiles: () => Object.values(data.profiles),
     getActiveProfile: () => cur(),
     switchProfile(id) {
