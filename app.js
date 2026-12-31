@@ -314,17 +314,9 @@
       .filter(([v]) => v !== 'reading' || st.lastPage > 0)
       .map(([v, en, zh]) => `<option value="${v}"${v === st.status ? ' selected' : ''}>${en}${isCn() ? ' ' + zh : ''}</option>`).join('');
 
-    // 🏅 讀完幾本：書櫃上方一行，點開看貼紙（貼紙＝讀完那本書的封面）
+    // 🏅 讀完幾本：書櫃上方的獎章按鈕（index.html），點開看貼紙（貼紙＝讀完那本書的封面）
     const achBtn = $('achBtn'), achDlg = $('achDlg');
     const doneBooks = () => books.filter((b) => UserStore.getBookState(b.key).status === 'finished');
-    const syncAch = () => {
-      if (!achBtn) return;
-      const n = doneBooks().length, name = esc(UserStore.getActiveProfile().name);
-      achBtn.innerHTML = `<span aria-hidden="true">🏅</span><span>${n
-        ? `<b>${name}</b> finished <b class="ach-n">${n}</b> / ${books.length} books <span class="cn">已讀完 ${n} 本</span>`
-        : `<b>${name}</b>: finish a book, get a sticker! <span class="cn">讀完一本就有一張貼紙</span>`}</span><span aria-hidden="true">›</span>`;
-      achBtn.hidden = false;
-    };
     if (achBtn && achDlg) {
       achBtn.onclick = () => {
         const L = doneBooks(), left = books.length - L.length;
@@ -338,7 +330,6 @@
     }
 
     const draw = () => {
-      syncAch();
       const fb = $('filterBar');
       const hasActive = stFilter !== 'all' || ageFilter !== 'all' || genreFilter !== 'all' || tagFilter !== 'all';
       if (fb) {
