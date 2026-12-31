@@ -314,7 +314,7 @@
       .filter(([v]) => v !== 'reading' || st.lastPage > 0)
       .map(([v, en, zh]) => `<option value="${v}"${v === st.status ? ' selected' : ''}>${en}${isCn() ? ' ' + zh : ''}</option>`).join('');
 
-    // 🏅 讀完幾本：書櫃上方的獎章按鈕（index.html），點開看貼紙（貼紙＝讀完那本書的封面）
+    // 🏅 讀完幾本：頂列的獎章按鈕（index.html），點開看貼紙（貼紙＝讀完那本書的封面）
     const achBtn = $('achBtn'), achDlg = $('achDlg');
     const doneBooks = () => books.filter((b) => UserStore.getBookState(b.key).status === 'finished');
     if (achBtn && achDlg) {
