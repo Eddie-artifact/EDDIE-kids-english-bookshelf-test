@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Word Bank 單字庫</title>
+<title>Word Game 單字遊戲</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Story Shelf">
 <meta name="theme-color" content="#17432c">
@@ -11,39 +11,40 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=20261229c">
+<link rel="stylesheet" href="shelf-plus.css?v=20261231b">
 <script src="site-theme.js?v=20261231a"></script>
 </head>
 <body data-page="words">
 <header class="top"><div class="wrap">
   <a class="backbtn" href="index.html">← <b>Shelf</b><span class="cn">回書櫃</span></a>
-  <div class="tools"><a class="toolbtn" href="words.html">📚 <b>Word Bank</b><span class="cn">單字庫</span></a><button class="cnbtn" id="cnBtn" aria-pressed="false"><i></i>中文</button><button class="fullbtn" id="fullBtn" aria-label="全螢幕"><span aria-hidden="true">⛶</span><b>Full</b><span class="cn">全螢幕</span></button></div>
+  <div class="tools"><button class="toolbtn" id="profBtn" title="切換讀者"></button><button class="cnbtn" id="cnBtn" aria-pressed="false"><i></i>中文</button><button class="fullbtn" id="fullBtn" aria-label="全螢幕"><span aria-hidden="true">⛶</span><b>Full</b><span class="cn">全螢幕</span></button></div>
 </div></header>
 
 <div class="hero"><div class="wrap">
-  <h1>📚 Word Bank <span class="cn">單字庫</span></h1>
-  <p>Unique words across all books (duplicates removed). <span class="cn">全書櫃的單字，重複的只算一次。</span></p>
+  <h1>🎮 Word Game <span class="cn">單字遊戲</span></h1>
+  <p>Play with words from the books you read. <span class="cn">用你讀過的書來玩單字。</span></p>
 </div></div>
 
 <main><div class="wrap">
-  <div class="stats">
-    <div class="stat"><b id="stWords">0</b><span>Unique words <span class="cn">不重複單字</span></span></div>
-    <div class="stat"><b id="stBooks">0</b><span>Books <span class="cn">本書</span></span></div>
-    <div class="stat"><b id="stShared">0</b><span>Shared (2+) <span class="cn">2 本以上共用</span></span></div>
+  <div class="wtabs" role="group" aria-label="Word Game / My Words">
+    <button id="tabGame" aria-pressed="true">🎮 Game <span class="cn">小遊戲</span></button>
+    <button id="tabMy" aria-pressed="false">★ My words <span class="cn">我的單字</span> <span id="myCount"></span></button>
   </div>
-  <section class="panel">
+  <div id="gameBox" class="gbox"></div>
+  <div id="myBox" hidden></div>
+
+  <details class="parent lookup">
+    <summary>For parents：查單字</summary>
     <div class="wbrow">
-      <select id="wbBook" aria-label="Book"></select>
-      <select id="wbSort" aria-label="Sort"><option value="az">Sort: A → Z</option><option value="za">Sort: Z → A</option><option value="shared">Most shared 最多書共用</option><option value="book">Book order 依上架順序</option></select>
-      <div class="seg" id="wbSpeed"><button class="chip on" data-s="slow">🐢 Slow <span class="cn">慢</span></button><button class="chip" data-s="normal">🐇 Normal <span class="cn">一般</span></button></div>
+      <input type="search" id="wbQ" placeholder="Search 英文或中文" aria-label="Search 搜尋單字">
+      <select id="wbBook" aria-label="Book 選一本書"></select>
     </div>
-    <div class="wbrow">
-      <div class="seg" id="wbModes"><button class="chip on" data-m="all">All unique <span class="cn">全部</span></button><button class="chip" data-m="new">New only <span class="cn">新字</span></button><button class="chip" data-m="shared">Shared (2+) <span class="cn">共用字</span></button><button class="chip" data-m="key">★ Key words <span class="cn">重點字</span></button><button class="chip" data-m="icons">With icons <span class="cn">有圖示</span></button></div>
-      <input type="search" id="wbQ" placeholder="Search a word 搜尋單字" aria-label="Search">
-    </div>
-    <p class="note">Showing <b id="wbCount">0</b> words. Tap a word to hear it. <span class="cn">點單字就會念出來。</span></p>
-  </section>
-  <div class="cards" id="wbGrid"></div>
+    <p class="note" id="wbNote"></p>
+    <div class="cards" id="wbGrid"></div>
+  </details>
 </div></main>
+
+<dialog id="profDlg" class="prof-dlg"></dialog>
 
 <p class="foot">Stories are retold from public-domain fables. Text and pictures were created by Eddie together with AI. <span class="cn">故事改編自公有領域寓言，文字與插圖由 Eddie 與 AI 共同創作。</span></p>
 
@@ -52,9 +53,11 @@
 <script src="art.js?v=20261229c"></script>
 <script src="pics.js?v=20261229c"></script>
 <script>/* 每次都抓最新書單（GitHub Pages 會快取約 10 分鐘） */document.write('<script src="books/catalog.js?v=' + Date.now() + '"><\/script>');</script>
+<script src="storage.js?v=20261231b"></script>
+<script src="avatars.js?v=20261229e"></script>
 <script src="config.js?v=20261229c"></script>
 <script src="extras.js?v=20261229c"></script>
-<script src="app.js?v=20261229c"></script>
+<script src="app.js?v=20261231b"></script>
 <script src="update.js?v=20261229c"></script>
 </body>
 </html>

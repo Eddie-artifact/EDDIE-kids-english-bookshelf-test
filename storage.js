@@ -12,6 +12,8 @@ window.UserStore = (function () {
   })();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
   const cur = () => data.profiles[data.activeProfileId] || Object.values(data.profiles)[0];
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const wordsOf = () => { const o = cur().words || {}; return { saved: o.saved || {}, miss: o.miss || {}, last: o.last || [] }; }; // 舊資料沒有這個欄位
 
   return {
     getProfiles: () => Object.values(data.profiles),
@@ -75,6 +77,27 @@ window.UserStore = (function () {
       cur().books[bookId] = { ...b, isFavorite: !b.isFavorite, updatedAt: Date.now() };
       save();
       return cur().books[bookId].isFavorite;
+    },
+    /* 單字：收藏、遊戲答錯的字，都存在各小讀者自己的資料裡（匯出／匯入會一起帶走） */
+    countFinished(profileId, keys) {
+      const p = data.profiles[profileId] || cur();
+      return keys.filter((k) => (p.books[k] || {}).status === 'finished').length;
+    },
+    getSavedWords: () => Object.entries(wordsOf().saved).map(([w, v]) => ({ w, ...v })).sort((a, b) => b.at - a.at),
+    isWordSaved: (w) => has(wordsOf().saved, w),
+    toggleWord(w, book) {
+      const o = wordsOf(), on = !has(o.saved, w);
+      if (on) o.saved[w] = { book, at: Date.now() }; else delete o.saved[w];
+      cur().words = o; save();
+      return on;
+    },
+    getMissedWords: () => Object.keys(wordsOf().miss),
+    getLastRound: () => wordsOf().last,
+    startRound(list) { cur().words = { ...wordsOf(), last: list }; save(); },
+    recordAnswer(w, ok) { // 第一次就答對：不用再補考；答錯：下一輪優先出現
+      const o = wordsOf();
+      if (ok) delete o.miss[w]; else o.miss[w] = 1;
+      cur().words = o; save();
     },
     exportBackup: () => JSON.stringify(data),
     importBackup(jsonStr) {

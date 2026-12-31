@@ -146,3 +146,83 @@ a.news-it:focus-visible { outline-offset: -3px; }
 .nextep[hidden] { display: none; }
 .nextep i { font-style: normal; font-size: 24px; font-weight: 700; }
 .nextep:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* 🏅 讀完幾本與貼紙 */
+.ach { display: inline-flex; align-items: center; gap: 10px; margin-top: 12px; padding: 8px 16px; max-width: 100%; border-radius: 16px; background: #fbf6ea; color: #1b2433; text-align: left; font-size: 16px; line-height: 1.35; }
+.ach b { overflow-wrap: anywhere; }
+.ach .ach-n { font-size: 22px; color: var(--fox); }
+.ach-body { padding: 16px; overflow-y: auto; }
+.stickers { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 14px 10px; }
+.sticker { display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 13px; line-height: 1.3; color: var(--ink); text-decoration: none; }
+.stk-pic { width: 100px; height: 100px; margin-bottom: 6px; border-radius: 50%; overflow: hidden; border: 4px solid #fff; box-shadow: 0 0 0 2px var(--tiger), 0 3px 8px rgba(0, 0, 0, .2); display: flex; align-items: center; justify-content: center; }
+.stk-pic svg { height: 100%; width: auto; flex: none; }
+.sticker.next { color: var(--soft); }
+.sticker.next .stk-pic { border: 3px dashed var(--soft); box-shadow: none; font-size: 40px; font-weight: 700; }
+.prof-n { float: right; font-size: 13px; line-height: 32px; margin-left: 8px; }
+
+/* 字卡收藏鈕 */
+.savew { background: var(--card); color: var(--ink); border-color: var(--tiger); font-weight: 700; }
+.savew[aria-pressed=true] { background: var(--tiger); color: #1b1206; }
+.mylink { color: var(--fox); font-weight: 700; white-space: nowrap; display: inline-block; padding: 8px 0; }
+
+/* 單字遊戲頁 */
+.wtabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.wtabs button { flex: 1; min-height: 52px; background: var(--card); color: var(--ink); border-color: var(--line); font-weight: 700; }
+.wtabs button[aria-pressed=true] { background: var(--forest); color: #fff; border-color: var(--forest); }
+.gcard { background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 18px; max-width: 640px; margin: 0 auto; text-align: center; }
+.gcard h2 { margin: 6px 0; font-size: 24px; line-height: 1.3; }
+.gcard p { margin: 6px 0 14px; }
+.gcard .gsub { color: #b45309; font-weight: 700; font-size: 15px; }
+.gbig { font-size: 64px; line-height: 1.1; }
+.gmain { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; padding: 8px 24px; border-radius: 14px; border: 0; background: var(--fox); color: #fff; font-size: 19px; font-weight: 700; text-decoration: none; }
+.gdots { display: flex; justify-content: center; gap: 8px; margin-bottom: 12px; }
+.gdots i { width: 14px; height: 14px; border-radius: 50%; background: var(--line); }
+.gdots .now { box-shadow: 0 0 0 3px var(--tiger); }
+.gdots .ok { background: #2f8a4f; } .gdots .mid { background: var(--tiger); }
+.gask { display: flex; justify-content: center; gap: 8px; }
+.gsm { min-width: 54px; min-height: 54px; background: var(--bg); color: var(--ink); border-color: var(--line); font-weight: 700; }
+.gcard .gword { min-height: 36px; margin: 8px 0; font: 400 20px/36px Andika, "Noto Sans TC", sans-serif; }
+.gword b { font-size: 26px; color: var(--fox); }
+.gopts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.gopts button { min-height: 128px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: var(--bg); color: var(--ink); border: 3px solid var(--line); border-radius: 18px; }
+.gopts button:not(:disabled, .ok):hover { border-color: var(--tiger); }
+.gopts.txt4 button { min-height: 84px; font: 700 26px/1.2 Andika, sans-serif; }
+.gpic { font-size: 64px; line-height: 1.15; }
+.glab { min-height: 24px; font-size: 16px; font-weight: 700; line-height: 24px; }
+.gopts .ok { border-color: #2f8a4f; background: color-mix(in srgb, #2f8a4f 18%, var(--card)); }
+.gopts .no { opacity: .55; }
+.gnext { min-height: 54px; margin-top: 14px; }
+.gstars { font-size: 44px; line-height: 1.2; color: var(--line); }
+.gstars .on { color: var(--tiger); }
+.gres { list-style: none; margin: 12px 0 18px; padding: 0; }
+.gres li { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding: 4px 0; }
+.gsay { flex: 1; text-align: left; background: none; color: var(--ink); font-size: 18px; padding: 6px 4px; }
+.gres .yes { color: #2f8a4f; font-weight: 700; } .gres .again { color: #b45309; font-weight: 700; font-size: 15px; }
+.starbtn { flex: none; width: 46px; height: 46px; padding: 0; background: none; border: 0; font-size: 28px; line-height: 1; color: #b45309; }
+.wcard { position: relative; display: flex; }
+.wcard .card { flex: 1; padding-top: 18px; overflow-wrap: anywhere; }
+.wcard .starbtn { position: absolute; top: 2px; right: 2px; }
+.lookup { margin-top: 32px; }
+.lookup .wbrow { margin-top: 8px; }
+.lookup .cards { max-height: 60vh; overflow-y: auto; margin: 10px 0; }
+[data-page=words] .note { color: var(--soft); margin: 0 0 12px; }
+@media (max-width: 560px) {
+  [data-page=words] .tools { gap: 5px; }
+  [data-page=words] .toolbtn b { display: inline; }
+  [data-page=words] .tools > * { flex-shrink: 0; padding: 8px; }
+  [data-page=words] #profBtn { flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; }
+  .gopts button { min-height: 112px; } .gpic { font-size: 54px; }
+  /* 手機：標題縮小，讓四個選項一次看得到 */
+  [data-page=words] .hero { padding: 4px 16px 12px; }
+  [data-page=words] .hero h1 { font-size: 26px; }
+  [data-page=words] .hero p { display: none; }
+  [data-page=words] main { padding-top: 14px; }
+  .gcard { padding: 14px; }
+  .gask .gmain { padding: 8px 12px; font-size: 17px; }
+  .gsm .cn { display: none; }
+  .lookup .wbrow input[type=search] { flex: 1 0 100%; }
+}
+.ach .cn, .wtabs .cn, .gask .cn, [data-page=words] .hero .cn { white-space: nowrap; }
+[data-page=words] .hero p .cn { white-space: normal; }
+@media (max-width: 360px) { .gask .gmain .cn { display: none; } }
+@media (max-width: 400px) { [data-page=words] #profBtn { flex-shrink: 0; } [data-page=words] #profBtn b { display: none; } }

@@ -12,18 +12,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=20261229e">
-<link rel="stylesheet" href="shelf-plus.css?v=20261229e">
+<link rel="stylesheet" href="shelf-plus.css?v=20261231b">
 <script src="site-theme.js?v=20261231a"></script>
 </head>
 <body data-page="shelf">
 <header class="top"><div class="wrap">
   <span class="brand">Story Shelf</span>
-  <div class="tools"><button class="toolbtn" id="profBtn" title="切換讀者"></button><a class="toolbtn" href="words.html">📚 <b>Word Bank</b><span class="cn">單字庫</span></a><button class="cnbtn" id="cnBtn" aria-pressed="false"><i></i>中文</button><button class="fullbtn" id="fullBtn" aria-label="全螢幕"><span aria-hidden="true">⛶</span><b>Full</b><span class="cn">全螢幕</span></button><button class="toolbtn newsbtn" id="newsBtn" aria-label="News 最新消息" title="最新消息"><span aria-hidden="true">🔔</span><i id="newsDot" hidden></i></button></div>
+  <div class="tools"><button class="toolbtn" id="profBtn" title="切換讀者"></button><a class="toolbtn" href="words.html" aria-label="Word Game 單字遊戲">🎮 <b>Word Game</b><span class="cn">單字遊戲</span></a><button class="cnbtn" id="cnBtn" aria-pressed="false"><i></i>中文</button><button class="fullbtn" id="fullBtn" aria-label="全螢幕"><span aria-hidden="true">⛶</span><b>Full</b><span class="cn">全螢幕</span></button><button class="toolbtn newsbtn" id="newsBtn" aria-label="News 最新消息" title="最新消息"><span aria-hidden="true">🔔</span><i id="newsDot" hidden></i></button></div>
 </div></header>
 
 <div class="hero"><div class="wrap">
   <h1>English Story Shelf</h1>
   <p>Read a book or watch the story. <span id="wordCount">0</span> words to learn. <span class="cn">讀繪本或看影片，一起學英文單字。</span></p>
+  <button class="ach" id="achBtn" hidden></button>
 </div></div>
 
 <main><div class="wrap"><div class="filterbar" id="filterBar"></div><div class="shelf" id="shelf"></div>
@@ -37,6 +38,8 @@
 
 <dialog id="profDlg" class="prof-dlg"></dialog>
 
+<dialog id="achDlg" class="news-dlg" aria-label="Stickers 讀完的書"></dialog>
+
 <dialog id="newsDlg" class="news-dlg" aria-label="News 最新消息"></dialog>
 
 <p class="foot">Stories are retold from public-domain fables. Text and pictures were created by Eddie together with AI. <span class="cn">故事改編自公有領域寓言，文字與插圖由 Eddie 與 AI 共同創作。</span></p>
@@ -46,12 +49,12 @@
 <script src="art.js?v=20261229e"></script>
 <script src="pics.js?v=20261229e"></script>
 <script>/* 每次都抓最新書單與消息（GitHub Pages 會快取約 10 分鐘） */document.write('<script src="books/catalog.js?v=' + Date.now() + '"><\/script><script src="news.js?v=' + Date.now() + '"><\/script>');</script>
-<script src="storage.js?v=20261229e"></script>
+<script src="storage.js?v=20261231b"></script>
 <script src="avatars.js?v=20261229e"></script>
 <script src="shelves.js?v=20261229e"></script>
 <script src="config.js?v=20261229e"></script>
 <script src="extras.js?v=20261229e"></script>
-<script src="app.js?v=20261229e"></script>
+<script src="app.js?v=20261231b"></script>
 <script src="update.js?v=20261229e"></script>
 </body>
 </html>

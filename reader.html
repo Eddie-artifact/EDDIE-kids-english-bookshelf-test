@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=20261229c">
-<link rel="stylesheet" href="shelf-plus.css?v=20261229c">
+<link rel="stylesheet" href="shelf-plus.css?v=20261231b">
 <script src="site-theme.js?v=20261231a"></script>
 <style id="cast"></style>
 </head>
@@ -55,7 +55,7 @@
 
 <section><div class="wrap">
   <h2>Word cards <span class="cn">單字卡</span></h2>
-  <p class="sub">Tap a card to hear the word. <span class="cn">點卡片聽發音，建議每天複習 4 個。</span></p>
+  <p class="sub">Tap a card to hear the word. <span class="cn">點卡片聽發音，建議每天複習 4 個。</span> <a class="mylink" href="words.html#my">★ My words <span class="cn">我的單字</span> →</a></p>
   <div class="cards" id="cards"></div>
 </div></section>
 
@@ -82,6 +82,7 @@
     <span class="ipa" id="wcIpa"></span>
     <p class="def" id="wcEn"></p>
     <p class="zhm cn" id="wcZh"></p>
+    <button class="savew" id="wcSave" aria-pressed="false" hidden></button>
     <button class="close" id="wcClose">Close <span class="cn">關閉</span></button>
   </div>
 </dialog>
@@ -95,11 +96,11 @@
 <script src="art.js?v=20261229c"></script>
 <script src="pics.js?v=20261229c"></script>
 <script>/* 每次都抓最新書單（GitHub Pages 會快取約 10 分鐘） */document.write('<script src="books/catalog.js?v=' + Date.now() + '"><\/script>');</script>
-<script src="storage.js?v=20261229c"></script>
+<script src="storage.js?v=20261231b"></script>
 <script src="shelves.js?v=20261229c"></script>
 <script src="config.js?v=20261229c"></script>
 <script src="extras.js?v=20261229c"></script>
-<script src="app.js?v=20261229c"></script>
+<script src="app.js?v=20261231b"></script>
 <script src="update.js?v=20261229c"></script>
 </body>
 </html>
