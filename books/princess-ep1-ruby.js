@@ -308,7 +308,7 @@ window.BOOKS.push({
       ),
       e: [['n', 'A bright crown loses four magic gems.'], ['m', 'Oh no!']],
       c: [['n', 'One breezy morning, the kingdom crown shook and four glowing gems tumbled away.'], ['m', 'Oh no, Pip! Let us find them!']],
-      z: '一個微風徐徐的早上，王國的王冠晃了晃，四顆發光的寶石掉不見了。「糟糕了，皮普！我們去找回來吧！」'
+      z: '一個微風徐徐的早上，王國的王冠晃了晃，四顆發光的寶石掉不見了。「糟糕了，皮普！我們去找回來吧！」', ze: "閃亮的王冠掉了四顆魔法寶石。「糟糕！」"
     },
     {
       art: A => A.morningScene(
@@ -318,7 +318,7 @@ window.BOOKS.push({
       ),
       e: [['n', 'Nola grabs her lantern.'], ['m', 'Step by step, let us help!']],
       c: [['n', 'Brave Princess Nola packed her warm lantern and smiled at tiny dragon Pip.'], ['m', 'Step by step, let us help!']],
-      z: '勇敢的諾拉公主提好溫暖的燈籠，對迷你飛龍皮普笑一笑：「一步一步來，我們一起幫忙吧！」'
+      z: '勇敢的諾拉公主提好溫暖的燈籠，對迷你飛龍皮普笑一笑：「一步一步來，我們一起幫忙吧！」', ze: "諾拉拿起她的燈籠。「一步一步來，我們來幫忙！」"
     },
     {
       art: A => A.forestScene(
@@ -329,7 +329,7 @@ window.BOOKS.push({
       ),
       e: [['n', 'They walk into a quiet forest.'], ['p', 'Achoo! Sparkles fly!']],
       c: [['n', 'Together they walked down a mossy path into the twilight forest.'], ['p', 'Achoo! Oops, tiny golden sparkles popped out!']],
-      z: '他們沿著長滿青苔的小路走進傍晚的樹林。「哈啾！」皮普緊張地打個小噴嚏，噴出一串金色小火花！'
+      z: "他們一起沿著長滿青苔的小路，走進傍晚的樹林。「哈啾！哎呀，小小的金色火花噴出來了！」", ze: "他們走進安靜的森林。「哈啾！金色火花飛出來了！」"
     },
     {
       art: A => A.forestScene(
@@ -340,7 +340,7 @@ window.BOOKS.push({
       ),
       e: [['n', 'A small squirrel hides near a tree.'], ['s', 'It is dark.']],
       c: [['n', 'Beside a tall hollow tree, a fluffy squirrel covered both eyes tightly.'], ['s', 'Oh, this forest feels too dark!']],
-      z: '一棵高大的樹洞旁，毛茸茸的小松鼠緊緊摀著眼睛：「嗚，這座森林變得太暗了！」'
+      z: '一棵高大的樹洞旁，毛茸茸的小松鼠緊緊摀著眼睛：「嗚，這座森林變得太暗了！」', ze: "一隻小松鼠躲在樹旁邊。「這裡好暗喔。」"
     },
     {
       art: A => A.forestScene(
@@ -353,7 +353,7 @@ window.BOOKS.push({
       ),
       e: [['n', 'Nola shines her lantern.'], ['m', 'Do not be scared, little friend!']],
       c: [['n', 'Nola crouched gently and lifted her glowing lantern beside the shy squirrel.'], ['m', 'Do not be scared, little friend!']],
-      z: '諾拉輕輕蹲下來，把發亮的燈籠舉到害羞的小松鼠身旁：「別害怕，小夥伴！」'
+      z: '諾拉輕輕蹲下來，把發亮的燈籠舉到害羞的小松鼠身旁：「別害怕，小夥伴！」', ze: "諾拉用燈籠照亮四周。「別害怕，小朋友！」"
     },
     {
       art: A => A.forestScene(
@@ -368,7 +368,7 @@ window.BOOKS.push({
       ),
       e: [['n', 'The squirrel feels brave now.'], ['s', 'Look! Something shines in the leaves!']],
       c: [['n', 'Feeling safe and brave again, the little squirrel peeked down and pointed.'], ['s', 'Look there! Something red glows in the leaves!']],
-      z: '小松鼠覺得安心又勇敢了，牠低下頭往旁邊一指：「你們看！樹葉裡有紅紅的東西在發光！」'
+      z: "小松鼠覺得安心又勇敢了，牠低下頭看一看，用手一指：「你們看那裡！樹葉裡有紅紅的東西在發光！」", ze: "小松鼠現在變勇敢了。「你們看！樹葉裡有東西在發光！」"
     },
     {
       art: A => A.forestScene(
@@ -385,7 +385,7 @@ window.BOOKS.push({
       ),
       e: [['n', 'They brush the soft leaves. It is a bright ruby!']],
       c: [['n', 'Gently, Nola brushed aside the soft fallen leaves and found the sparkling ruby!'], ['m', 'Hooray! The first magic gem!']],
-      z: '諾拉輕輕撥開軟軟的落葉，找到了閃閃發亮的紅寶石！「耶！第一顆魔法寶石！」'
+      z: '諾拉輕輕撥開軟軟的落葉，找到了閃閃發亮的紅寶石！「耶！第一顆魔法寶石！」', ze: "他們撥開軟軟的樹葉。是一顆閃亮的紅寶石！"
     },
     {
       art: A => A.forestScene(
@@ -397,7 +397,7 @@ window.BOOKS.push({
       ),
       e: [['n', 'Wait! Where is home? The squirrel points up the tree.']],
       c: [['n', 'Suddenly, the squirrel yawned and looked up at the high oak branch.'], ['m', 'Let us light your way back home!']],
-      z: '忽然，小松鼠打了個哈欠，抬頭望向高高的橡樹洞：「我們用燈籠照亮你回家的路吧！」'
+      z: "忽然，小松鼠打了個哈欠，抬頭望向高高的橡樹枝：「我們來照亮你回家的路吧！」", ze: "等一下！家在哪裡呢？小松鼠指著樹上。"
     },
     {
       art: A => A.forestScene(
@@ -411,7 +411,7 @@ window.BOOKS.push({
       ),
       e: [['n', 'Nola lights the path.'], ['s', 'Thank you, brave Nola and Pip!']],
       c: [['n', 'With a warm golden glow, Nola guided the squirrel safely to his cozy door.'], ['s', 'Thank you, brave friends!']],
-      z: '藉著溫暖的金色光芒，諾拉送小松鼠平安回到舒適的樹洞門口。「謝謝你們，勇敢的朋友！」'
+      z: '藉著溫暖的金色光芒，諾拉送小松鼠平安回到舒適的樹洞門口。「謝謝你們，勇敢的朋友！」', ze: "諾拉照亮小路。「謝謝你們，勇敢的諾拉和皮普！」"
     },
     {
       art: A => A.seaScene(
@@ -425,7 +425,7 @@ window.BOOKS.push({
       ),
       e: [['n', 'One ruby shines blue! Next stop is the sunny sea.']],
       c: [['n', "Safe on Nola's badge, the ruby flashed a shimmering blue trail toward the sea."], ['p', 'Next stop, the blue ocean!']],
-      z: '紅寶石在諾拉的徽章上閃出一道藍藍的微光，指向遠方的大海。「下一站，藍色大海囉！」'
+      z: '紅寶石在諾拉的徽章上閃出一道藍藍的微光，指向遠方的大海。「下一站，藍色大海囉！」', ze: "一顆紅寶石發出藍光！下一站，是陽光普照的大海。"
     }
   ],
   dict: {

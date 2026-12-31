@@ -368,7 +368,7 @@ window.BOOKS.push({
       ),
       e: [['n', 'Nola and Pip walk to the sunny beach.'], ['m', 'Hear the soft waves!']],
       c: [['n', 'Following the shimmering blue trail, Nola and Pip reached the sunny sandy beach.'], ['m', 'Listen to those gentle waves!']],
-      z: '跟著閃閃發光的藍色光徑，諾拉和皮普來到陽光普照的沙灘。「聽聽這輕柔的海浪聲！」'
+      z: '跟著閃閃發光的藍色光徑，諾拉和皮普來到陽光普照的沙灘。「聽聽這輕柔的海浪聲！」', ze: "諾拉和皮普走到陽光普照的沙灘。「聽聽這輕柔的海浪聲！」"
     },
     {
       art: A => A.beachScene(
@@ -379,7 +379,7 @@ window.BOOKS.push({
       ),
       e: [['n', 'They see a shy crab by a rock.'], ['m', 'Hello, little crab!']],
       c: [['n', 'Near a mossy tidal rock, a tiny orange crab peeked out and clicked softly.'], ['c', 'Oh, my shell is stuck!']],
-      z: '在長青苔的潮池石頭旁，一隻橘色小螃蟹探出頭輕輕夾著螯：「哎呀，我的殼卡住了！」'
+      z: "在長青苔的潮池石頭旁，一隻橘色小螃蟹探出頭，輕輕夾著螯：「哎呀，我的殼卡住了！」", ze: "他們看到石頭旁邊有一隻害羞的螃蟹。「你好，小螃蟹！」"
     },
     {
       art: A => A.beachScene(
@@ -391,7 +391,7 @@ window.BOOKS.push({
       ),
       e: [['n', 'Pip flies close with a warm smile.'], ['m', 'Step by step, let us help!']],
       c: [['n', 'Kind Pip fluttered down beside the rock while Nola knelt near the splashing foam.'], ['m', 'Step by step, let us help!']],
-      z: '善良的皮普飛到石頭旁，諾拉在浪花邊蹲下來：「一步一步來，我們一起幫忙吧！」'
+      z: '善良的皮普飛到石頭旁，諾拉在浪花邊蹲下來：「一步一步來，我們一起幫忙吧！」', ze: "皮普帶著溫暖的笑容飛過來。「一步一步來，我們來幫忙！」"
     },
     {
       art: A => A.beachScene(
@@ -404,7 +404,7 @@ window.BOOKS.push({
       ),
       e: [['n', 'They lift a round rock together.'], ['c', 'Pop! It rolls away.']],
       c: [['n', 'Working as a team, Nola and Pip gently pushed the heavy smooth pebble aside.'], ['c', 'Thank you, brave friends!']],
-      z: '諾拉和皮普齊心協力，輕輕推開圓滑的大石頭。「波！」石頭滾開了，小螃蟹脫困了：「謝謝你們，勇敢的朋友！」'
+      z: "諾拉和皮普齊心協力，輕輕推開又重又圓滑的石頭。「謝謝你們，勇敢的朋友！」", ze: "他們一起抬起一塊圓圓的石頭。「啵！石頭滾走了。」"
     },
     {
       art: A => A.tidePoolScene(
@@ -417,7 +417,7 @@ window.BOOKS.push({
       ),
       e: [['n', 'Hear that? A soft song fills the tide pool.']],
       c: [['n', 'Suddenly, a sweet humming melody drifted up from a glowing tide pool nearby.'], ['p', 'Who is singing?']],
-      z: '忽然，一陣溫柔的哼唱聲從旁邊發光的潮池飄了起來。「是誰在唱歌呢？」'
+      z: '忽然，一陣溫柔的哼唱聲從旁邊發光的潮池飄了起來。「是誰在唱歌呢？」', ze: "聽到了嗎？潮池裡傳來輕柔的歌聲。"
     },
     {
       art: A => A.tidePoolScene(
@@ -431,7 +431,7 @@ window.BOOKS.push({
       ),
       e: [['n', 'A big clam shell opens wide in the water.']],
       c: [['n', 'Beneath the clear ripples, a large rainbow shell slowly opened its wavy lid.'], ['m', 'Look at that blue light!']],
-      z: '在清澈的水波下，一個大大的彩虹貝殼慢慢張開波浪形的殼蓋。「快看那道藍色的光！」'
+      z: '在清澈的水波下，一個大大的彩虹貝殼慢慢張開波浪形的殼蓋。「快看那道藍色的光！」', ze: "水裡有一個大貝殼，張得開開的。"
     },
     {
       art: A => A.tidePoolScene(
@@ -446,7 +446,7 @@ window.BOOKS.push({
       ),
       e: [['n', 'Inside sits a shiny blue pearl!'], ['m', 'The second magic gem!']],
       c: [['n', 'Resting inside the cozy shell was the sparkling blue pearl, humming softly.'], ['m', 'Hooray! We found the singing pearl!']],
-      z: '舒適的貝殼裡躺著發亮的藍珍珠，正輕輕哼著歌。「耶！我們找到會唱歌的珍珠了！」'
+      z: '舒適的貝殼裡躺著發亮的藍珍珠，正輕輕哼著歌。「耶！我們找到會唱歌的珍珠了！」', ze: "裡面有一顆閃亮的藍珍珠！「第二顆魔法寶石！」"
     },
     {
       art: A => A.sunsetSeaScene(
@@ -460,7 +460,7 @@ window.BOOKS.push({
       ),
       e: [['n', 'A happy dolphin splashes beside them.'], ['d', 'Yay, you found it!']],
       c: [['n', 'A playful blue dolphin leaped gently through the golden sunset waves and clapped.'], ['d', 'That song missed you!']],
-      z: '一隻開心的藍海豚輕巧躍過金色夕陽海浪拍拍鰭：「耶，你們找到了！這首歌好想你們喔！」'
+      z: "一隻愛玩的藍海豚輕巧躍過金色的夕陽海浪，拍拍鰭：「這首歌好想你們喔！」", ze: "一隻開心的海豚在他們旁邊拍水。「耶，你們找到了！」"
     },
     {
       art: A => A.sunsetSeaScene(
@@ -473,7 +473,7 @@ window.BOOKS.push({
       ),
       e: [['n', 'Nola waves goodbye to crab and dolphin.'], ['m', 'See you soon!']],
       c: [['n', 'Smiling brightly, Nola placed the singing pearl onto her crown beside the ruby.'], ['m', 'Goodbye, sweet sea friends!']],
-      z: '諾拉笑著把會唱歌的珍珠放上王冠，緊挨著紅寶石：「再見囉，可愛的大海朋友！」'
+      z: '諾拉笑著把會唱歌的珍珠放上王冠，緊挨著紅寶石：「再見囉，可愛的大海朋友！」', ze: "諾拉向螃蟹和海豚揮手說再見。「下次見囉！」"
     },
     {
       art: A => A.sunsetSeaScene(
@@ -486,7 +486,7 @@ window.BOOKS.push({
       ),
       e: [['n', 'Two gems shine now! A gold light points ahead.']],
       c: [['n', 'Together, the ruby and pearl flashed a warm golden trail toward the hills.'], ['p', 'Next stop, the sunny meadow!']],
-      z: '紅寶石和藍珍珠一起閃出溫暖的金色光徑，指向遠方的山丘。「下一站，陽光草地！」'
+      z: '紅寶石和藍珍珠一起閃出溫暖的金色光徑，指向遠方的山丘。「下一站，陽光草地！」', ze: "現在有兩顆寶石在發光了！一道金光指向前方。"
     }
   ],
   dict: {

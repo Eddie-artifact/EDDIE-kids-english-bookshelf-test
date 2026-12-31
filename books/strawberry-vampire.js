@@ -418,7 +418,7 @@ window.BOOKS = window.BOOKS || [];
         ),
         e: [['n', 'Vinnie lives in a tall purple castle.'], ['v', 'Good evening, moon!']],
         c: [['n', 'High on a quiet hill, a funny little vampire named Vinnie woke up inside his cozy purple castle.'], ['v', 'What a lovely night!']],
-        z: '安靜的小山丘上，住著一隻好笑的小吸血鬼維尼。月亮升起時，他從紫色的城堡醒來，伸個懶腰說：「晚安，月亮！多美的夜晚！」'
+        z: "安靜的高高山丘上，一個好笑的小吸血鬼維尼，在他舒服的紫色城堡裡醒來了。「多美的夜晚呀！」", ze: "維尼住在一座高高的紫色城堡裡。「晚安，月亮！」"
       },
       {
         art: A => A.scene(
@@ -434,7 +434,7 @@ window.BOOKS = window.BOOKS || [];
         ),
         e: [['n', 'Vinnie does not like scary bugs.'], ['v', 'Eek! That bat tickles!']],
         c: [['n', 'Most vampires tried to look spooky, but Vinnie disliked dark shadows, noisy thunder, and silly bugs.'], ['v', 'Even a friendly bat tickles my nose!']],
-        z: '別的吸血鬼都喜歡扮鬼臉嚇人，可是維尼才不愛黑漆漆的影子和轟隆隆的打雷，連飛過的小蝙蝠都會搔癢他的鼻子！'
+        z: "大部分的吸血鬼都想裝得很嚇人，可是維尼不喜歡黑漆漆的影子、轟隆隆的打雷，也不喜歡傻呼呼的蟲子。「連友善的蝙蝠都會搔癢我的鼻子！」", ze: "維尼不喜歡可怕的蟲子。「咿！那隻蝙蝠弄得我好癢！」"
       },
       {
         art: A => A.scene(
@@ -453,7 +453,7 @@ window.BOOKS = window.BOOKS || [];
         ),
         e: [['n', 'He loves a sweet red strawberry!'], ['v', 'Crunch! Slurp! Yum!']],
         c: [['n', 'Every night, Vinnie dreamed of one bright red strawberry growing down in the sunny garden.'], ['v', 'Sweet berries taste much better!']],
-        z: '維尼每天晚上都在想同一樣紅通通的美食——山下花園裡又香又甜的大草莓！「喀滋！吸溜！草莓才好吃呢！」'
+        z: "每天晚上，維尼都夢見一顆紅通通的草莓，長在山下陽光普照的花園裡。「甜甜的草莓好吃多了！」", ze: "他最愛甜甜的紅草莓！「喀滋！吸溜！好吃！」"
       },
       {
         art: A => A.scene(
@@ -470,7 +470,7 @@ window.BOOKS = window.BOOKS || [];
         ),
         e: [['n', 'Whoosh! He flies to the garden.'], ['v', 'Oops! My cape!']],
         c: [['n', 'Swirling his long black cape, Vinnie zoomed into the garden patch and tripped right over a pumpkin.'], ['v', 'Whoa! Hold on, cape!']],
-        z: '呼——！維尼甩起黑斗篷飛進花園，結果一不小心被大南瓜絆了一跤，滾進了草莓叢。「哎呀！我的斗篷！」'
+        z: "維尼甩起長長的黑斗篷，咻地飛進花園，結果被一顆大南瓜絆倒了。「哇！斗篷，抓緊呀！」", ze: "呼——！他飛到花園裡。「哎呀！我的斗篷！」"
       },
       {
         art: A => A.scene(
@@ -486,7 +486,7 @@ window.BOOKS = window.BOOKS || [];
         ),
         e: [['n', 'Maya looks beside the orange pumpkin.'], ['m', 'Who eats my berries?']],
         c: [['n', 'Inside her cozy room, Maya heard crunching by the pumpkin and grabbed her bright flashlight.'], ['m', 'Who is sneaking outside?']],
-        z: '瑪雅在房間聽到外面「碰」的一聲，又聽到南瓜旁傳來喀滋喀滋的聲音。她立刻拿起亮晶晶的黃色手電筒，走出來問：「是誰在外面？」'
+        z: "瑪雅在舒服的房間裡，聽到南瓜旁邊傳來喀滋喀滋的聲音。她拿起亮亮的手電筒。「是誰偷偷摸摸在外面？」", ze: "瑪雅往橘色的南瓜旁邊看。「是誰在吃我的草莓？」"
       },
       {
         art: A => A.scene(
@@ -502,7 +502,7 @@ window.BOOKS = window.BOOKS || [];
         ),
         e: [['n', 'Click! A yellow flashlight shines.'], ['v', 'Bleh! I am a vampire!']],
         c: [['n', 'Maya clicked her bright flashlight toward the bushes. Surprised, Vinnie puffed his chest and tried to look fierce.'], ['v', 'Beware of my tiny fangs!']],
-        z: '咔嚓！黃色手電筒照向草叢。維尼嚇了一跳，只好挺起胸膛裝兇：「嘿！我可是可怕的吸血鬼喔！小心我的小尖牙！」'
+        z: "瑪雅喀嚓一聲，把亮亮的手電筒照向草叢。維尼嚇了一跳，挺起胸膛裝兇：「小心我的小尖牙！」", ze: "喀嚓！黃色的手電筒亮了。「咧——！我是吸血鬼！」"
       },
       {
         art: A => A.scene(
@@ -519,7 +519,7 @@ window.BOOKS = window.BOOKS || [];
         ),
         e: [['n', 'Achoo! A ticklish sneeze pops out.'], ['m', 'Haha! Red juice!']],
         c: [['n', 'Before Maya could gasp, a ticklish flower made Vinnie sneeze loudly, covering his silly chin with red juice.'], ['m', 'Wait, is that berry jam?']],
-        z: '瑪雅還沒來得及害怕，一朵花就癢得維尼打起大噴嚏！「哈啾！」紅紅的草莓汁沾滿他滑稽的下巴。瑪雅忍不住笑出來：「哈哈！你偷擦草莓果醬嗎？」'
+        z: "瑪雅還沒來得及嚇一跳，一朵癢癢的花就讓維尼打了個大噴嚏，紅紅的汁沾滿他滑稽的下巴。「等等，那是草莓果醬嗎？」", ze: "哈啾！一個癢癢的噴嚏跑出來了。「哈哈！紅紅的果汁！」"
       },
       {
         art: A => A.scene(
@@ -537,7 +537,7 @@ window.BOOKS = window.BOOKS || [];
         ),
         e: [['v', 'Sorry! I love sweet berries.'], ['m', 'Let us share some!']],
         c: [['v', 'I am terribly sorry, Maya. My tummy just rumbled for sweet berries instead of spooky snacks.'], ['m', 'No problem! Let us pick together!']],
-        z: '維尼不好意思地搔搔頭：「對不起，瑪雅！我的肚子咕嚕咕嚕叫，我只是太愛吃甜草莓了！」瑪雅笑著說：「沒關係，我們一起採來分享吧！」'
+        z: "「真的很對不起，瑪雅。我的肚子咕嚕咕嚕叫，它想吃的是甜甜的草莓，不是嚇人的點心。」「沒關係！我們一起採吧！」", ze: "「對不起！我最愛甜甜的草莓了。」「我們一起分享吧！」"
       },
       {
         art: A => A.room(
@@ -549,7 +549,7 @@ window.BOOKS = window.BOOKS || [];
         ),
         e: [['n', 'They mix berries and cold milk.'], ['v', 'Slurp! So yummy!']],
         c: [['n', 'Inside the warm kitchen, they blended fresh berries with cold milk to make giant pink milkshakes.'], ['v', 'This beats spooky soup anytime!']],
-        z: '他們一起在溫暖的廚房裡，把新鮮草莓打進冰牛奶，變成超大杯粉紅草莓奶昔。「吸溜！太好喝了，比奇怪的巫婆湯棒一百倍！」'
+        z: "在溫暖的廚房裡，他們把新鮮草莓和冰牛奶打在一起，做成超大杯的粉紅奶昔。「這比嚇人的濃湯好喝多了！」", ze: "他們把草莓和冰牛奶攪在一起。「吸溜！真好喝！」"
       },
       {
         art: A => A.scene(
@@ -568,7 +568,7 @@ window.BOOKS = window.BOOKS || [];
         ),
         e: [['n', 'Now Vinnie guards the garden.'], ['m', 'Goodnight, my best friend!']],
         c: [['n', 'Now every starry night, Vinnie happily guards the garden from cheeky crows, sharing sweet berries with Maya.'], ['m', 'See you tomorrow, best friend!']],
-        z: '從此以後，每個滿天星星的夜晚，維尼都會幫忙守護草莓園、趕跑愛偷吃的烏鴉。他和瑪雅成了最好的朋友，永遠一起分享甜甜的草莓！「晚安，最好的朋友！」'
+        z: "現在，每個滿天星星的夜晚，維尼都開心地守護花園，趕走調皮的烏鴉，和瑪雅一起分享甜甜的草莓。「明天見，最好的朋友！」", ze: "現在，維尼幫忙守護花園。「晚安，我最好的朋友！」"
       }
     ],
 

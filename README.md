@@ -28,10 +28,11 @@ GitHub repo → Settings → Actions → General → Workflow permissions → �
 | `videos/<書名>.mp4` | 說故事影片 | 選擇性新增 |
 
 ## 書本資料格式（books/<書名>.js）
-- 基本：`id`、`title`、`titleZh`、`tags`、`cover`、`cast`、`pages[]`（`art`、`e`、`c`、`z`）、`dict`、`quiz`、`plan`
+- 基本：`id`、`title`、`titleZh`、`tags`、`cover`、`cast`、`pages[]`（`art`、`e`、`c`、`z`、`ze`）、`dict`、`quiz`、`plan`
 - **自帶角色**（選用）：`art: { turtle: (x, y, s = 1, f = 1) => '<g>…SVG…</g>' }`，插圖裡用 `A.turtle(…)`，跟共用的 `A.fox(…)` 一樣用法
 - **自帶圖示**（選用）：`pics: { turtle: '🐢', race: '🏁' }`，會蓋過共用的同名圖示
 - 文字分段：`[["n","旁白"],["t","角色台詞"]]`，角色代號定義在 `cast`
+- 中文兩份：`z` 對應 Challenge（`c`），`ze` 對應 Easy（`e`），逐句對應、不加寫；沒有 `ze` 時兩種模式都顯示 `z`
 - `dict`：每個出現的字都要有 `{ipa, en, zh}`；`k:1` 的字會列入單字卡（每個都要有圖示）
 - `quiz`：`[題目, 中文, [[英,中],...], 正解 index]`；`plan`：`[天, 做法]` × 5
 

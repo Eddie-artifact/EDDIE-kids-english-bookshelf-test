@@ -528,7 +528,7 @@
     pages.innerHTML = B.pages.map((p, i) => `<article class="pg" id="pg${i}" aria-label="Page ${i + 1}">
       <div class="art">${p.art(A)}</div>
       <div class="txt"><span class="num">${i + 1} / ${B.pages.length}</span><p class="en" id="en${i}"></p>
-      <p class="zh cn">${esc(p.z)}</p><button class="rd" data-i="${i}">▶ Read this page <span class="cn">唸這一頁</span></button></div></article>`).join('');
+      <p class="zh cn" id="zh${i}">${esc(p.z)}</p><button class="rd" data-i="${i}">▶ Read this page <span class="cn">唸這一頁</span></button></div></article>`).join('');
     dots.innerHTML = B.pages.map(() => '<span class="dot"></span>').join('');
     const segs = (i) => (lv ? B.pages[i].c : B.pages[i].e);
     const text = (i) => segs(i).map((s) => s[1]).join(' ');
@@ -545,6 +545,7 @@
           return `<span class="sg ${esc(sp)}">${ws}</span>`;
         }).join(' ');
       });
+      B.pages.forEach((p, i) => { $('zh' + i).textContent = (!lv && p.ze) || p.z; }); // 中文跟著模式：ze＝Easy，z＝Challenge；沒有 ze 的舊書照用 z
       $('lv0').setAttribute('aria-pressed', !lv); $('lv1').setAttribute('aria-pressed', !!lv);
       $('slowBtn').setAttribute('aria-pressed', slow);
     }

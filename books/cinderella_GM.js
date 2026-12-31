@@ -451,7 +451,7 @@ window.BOOKS = window.BOOKS || [];
         ),
         e: [['n', 'Cinderella lives with her stepsisters. She cleans with a broom.'], ['c', 'Sweep, sweep! All clean!']],
         c: [['n', 'Kind Cinderella lived with her fussy stepsisters and swept the dusty kitchen floor with a broom.'], ['c', 'Sweep, sweep! Every corner shines bright!']],
-        z: '善良的灰姑娘和愛挑剔的繼姊住在一起，每天早上都微笑著拿起掃帚，把廚房地板掃得亮晶晶！'
+        z: "善良的灰姑娘和愛挑剔的繼姊們住在一起，她拿著掃帚，清掃滿是灰塵的廚房地板。「掃呀掃，掃呀掃！每個角落都亮晶晶！」", ze: "灰姑娘和繼姊們住在一起。她用掃帚打掃。「掃呀掃，掃呀掃！都乾淨了！」"
       },
       {
         art: A => A.scene(
@@ -464,7 +464,7 @@ window.BOOKS = window.BOOKS || [];
         ),
         e: [['m', 'Knock, knock! A royal letter!'], ['n', 'The prince invites everyone to the palace ball.']],
         c: [['m', 'Knock, knock! Special royal delivery!'], ['n', 'One sunny morning, a messenger brought a golden letter inviting everyone to the palace ball.']],
-        z: '「扣、扣！皇家專送！」一個晴朗的早晨，信使送來一封金色信件，王子邀請城裡的大家參加皇宮舞會。'
+        z: "「叩、叩！皇家專送！」一個晴朗的早晨，信使送來一封金色的信，邀請大家參加皇宮舞會。", ze: "「叩、叩！皇家來信！」王子邀請大家參加皇宮舞會。"
       },
       {
         art: A => A.scene(
@@ -476,7 +476,7 @@ window.BOOKS = window.BOOKS || [];
         ),
         e: [['s', 'Look at our fancy dresses!'], ['n', 'They leave. Cinderella stays behind in her apron.']],
         c: [['s', 'We look so fancy tonight!'], ['n', 'Her two silly stepsisters wore bright silk dresses and hurried out, leaving Cinderella behind in her apron.']],
-        z: '「我們今晚看起來真華麗！」兩位愛漂亮的繼姊換上亮麗絲綢禮服急忙出門，留下穿著舊圍裙的灰姑娘。'
+        z: "「我們今晚看起來真華麗！」兩位傻氣的繼姊穿著亮麗的絲綢禮服，急急忙忙出門，留下穿著圍裙的灰姑娘。", ze: "「看看我們漂亮的禮服！」她們出門了。灰姑娘穿著圍裙留在家裡。"
       },
       {
         art: A => A.scene(
@@ -489,7 +489,7 @@ window.BOOKS = window.BOOKS || [];
         ),
         e: [['n', 'Cinderella sighs in the garden. Sparkle! A kind fairy appears.'], ['f', 'Hello, dear child!']],
         c: [['n', 'Cinderella sat quietly beside the garden fountain until golden sparkles swirled and a cheerful fairy appeared.'], ['f', 'Do not be sad, dear child!']],
-        z: '灰姑娘坐在花園噴水池旁輕輕嘆氣，忽然金色星光旋轉起來，一位慈祥又愛笑的仙女教母出現了！「別難過，親愛的孩子！」'
+        z: "灰姑娘靜靜坐在花園的噴水池旁，忽然金色星光旋轉起來，一位開朗的仙女出現了。「別難過，親愛的孩子！」", ze: "灰姑娘在花園裡嘆氣。閃閃亮！一位好心的仙女出現了。「你好，親愛的孩子！」"
       },
       {
         art: A => A.scene(
@@ -502,7 +502,7 @@ window.BOOKS = window.BOOKS || [];
         ),
         e: [['f', 'Ping!'], ['n', 'The fairy waves her wand. One big pumpkin becomes a golden carriage!']],
         c: [['f', 'Ping! Watch this magic!'], ['n', 'With a wave of her wand, the fairy turned a round orange pumpkin into a gleaming carriage.']],
-        z: '「叮！看我的魔法！」仙女教母揮揮魔杖，園子裡的大橘南瓜瞬間變成一輛閃閃發光的金色馬車！'
+        z: "「叮！看我的魔法！」仙女揮揮魔杖，把圓圓的橘色南瓜變成一輛閃閃發光的馬車。", ze: "「叮！」仙女揮揮魔杖。一顆大南瓜變成了金色馬車！"
       },
       {
         art: A => A.scene(
@@ -516,7 +516,7 @@ window.BOOKS = window.BOOKS || [];
         ),
         e: [['n', 'Swish! A blue gown and glass slippers!'], ['f', 'Come home before midnight!']],
         c: [['n', 'Swish! Next came a shimmering blue gown and shiny glass slippers.'], ['f', 'Remember, dear, hurry home before the clock strikes midnight!']],
-        z: '「咻！」接著出現了一件閃亮的天藍色禮服和晶瑩的玻璃鞋。仙女溫柔提醒：「記得要在午夜十二點鐘響前回家喔！」'
+        z: "咻！接著出現了一件閃亮的藍色禮服，和一雙晶瑩的玻璃鞋。「親愛的，記得喔，要在午夜鐘響以前趕快回家！」", ze: "咻！藍色的禮服和玻璃鞋！「午夜以前要回家喔！」"
       },
       {
         art: A => A.scene(
@@ -528,7 +528,7 @@ window.BOOKS = window.BOOKS || [];
         ),
         e: [['n', 'At the palace ball, Cinderella dances with the prince. Everyone smiles and claps.']],
         c: [['n', 'At the grand palace ball, Cinderella danced gracefully with the young prince while cheerful guests smiled and clapped.']],
-        z: '在盛大的皇宮舞會上，灰姑娘和年輕的王子優雅地共舞，賓客們都開心地微笑、跟著音樂拍手。'
+        z: "在盛大的皇宮舞會上，灰姑娘和年輕的王子優雅地共舞，開心的賓客們微笑拍手。", ze: "在皇宮舞會上，灰姑娘和王子跳舞。大家都微笑拍手。"
       },
       {
         art: A => A.scene(
@@ -541,7 +541,7 @@ window.BOOKS = window.BOOKS || [];
         ),
         e: [['n', 'Dong, dong! Midnight! Cinderella runs home and drops one glass slipper.'], ['c', 'Goodbye!']],
         c: [['n', 'Dong, dong! The tall palace clock struck midnight. Cinderella hurried down the wide steps and dropped one glass slipper.'], ['c', 'Thank you! Goodbye!']],
-        z: '「噹、噹！」皇宮高塔的大鐘敲響了午夜十二點！灰姑娘道謝後跑下寬寬的階梯，不小心留下一隻玻璃鞋。'
+        z: "噹、噹！皇宮高高的大鐘敲響了午夜。灰姑娘急忙跑下寬寬的階梯，掉了一隻玻璃鞋。「謝謝你！再見！」", ze: "噹、噹！午夜到了！灰姑娘跑回家，掉了一隻玻璃鞋。「再見！」"
       },
       {
         art: A => A.scene(
@@ -554,7 +554,7 @@ window.BOOKS = window.BOOKS || [];
         ),
         e: [['n', 'Next day, the prince brings the slipper.'], ['s', 'Oops! It is too tight!']],
         c: [['n', 'The next morning, the prince brought the glass slipper to their house.'], ['s', 'Oops! Wait, my toes feel way too tight!']],
-        z: '隔天早上，王子帶著玻璃鞋來到她們家。「哎呀！等一下，我的腳趾頭好擠、好緊啊！」兩位繼姊怎麼穿都塞不進去。'
+        z: "隔天早上，王子帶著玻璃鞋來到她們家。「哎呀！等一下，我的腳趾頭好擠、好緊啊！」", ze: "第二天，王子帶著玻璃鞋來了。「哎呀！太緊了！」"
       },
       {
         art: A => A.scene(
@@ -567,7 +567,7 @@ window.BOOKS = window.BOOKS || [];
         ),
         e: [['n', 'Cinderella tries the glass slipper. It fits! They dance and share sweet cake!']],
         c: [['n', 'Cinderella gently tried on the glass slipper. It fit perfectly!'], ['p', 'Hooray! Let us dance and share sweet cake at the palace!']],
-        z: '灰姑娘輕輕試穿玻璃鞋——剛剛好合腳！「太棒了！我們回皇宮一起跳舞、分享甜甜的蛋糕吧！」從此大家都過得快樂又溫暖。'
+        z: "灰姑娘輕輕試穿玻璃鞋，剛剛好合腳！「太棒了！我們回皇宮一起跳舞、分享甜甜的蛋糕吧！」", ze: "灰姑娘試穿玻璃鞋。剛剛好！他們一起跳舞，分享甜甜的蛋糕！"
       }
     ],
     dict: {

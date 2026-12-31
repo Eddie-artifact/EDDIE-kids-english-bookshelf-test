@@ -256,7 +256,7 @@ window.BOOKS.push({
       ),
       e: [['n', 'A sleepy little cloud floats in the blue sky.'], ['c', 'Yawn! Good night.']],
       c: [['n', 'High in the quiet blue sky, a tiny fluffy cloud curled up tight and let out a huge yawn.'], ['c', 'Good night, world!']],
-      z: '藍藍的天空高高的地方，飄著一朵愛睡覺的小雲朵。牠打了一個大哈欠說：「晚安，世界！」'
+      z: "在安靜的藍天高處，一朵毛茸茸的小雲朵緊緊蜷成一團，打了一個大哈欠。「晚安，世界！」", ze: "一朵愛睡覺的小雲朵，飄在藍藍的天空上。「呵——！晚安。」"
     },
     {
       art: A => A.pastelScene(
@@ -267,7 +267,7 @@ window.BOOKS.push({
       ),
       e: [['n', 'Big clouds drift away, but Little Cloud loves to nap.']],
       c: [['n', 'All the bigger clouds drifted merrily across the morning sky, yet sleepy Little Cloud stayed right where he was.']],
-      z: '其他大雲朵都開心地飄遠了，只有愛睡覺的小雲朵還窩在原地，最喜歡睡午覺。'
+      z: "其他大雲朵都開開心心地飄過早晨的天空，只有愛睡覺的小雲朵，還留在原地。", ze: "大雲朵都飄走了，可是小雲朵最愛睡午覺。"
     },
     {
       art: A => A.pastelScene(
@@ -277,7 +277,7 @@ window.BOOKS.push({
       ),
       e: [['n', 'He closes his eyes and has a sweet dream.']],
       c: [['n', 'He tucked his fluffy edges underneath himself, closed both cozy eyes, and drifted into a wonderful marshmallow dream.']],
-      z: '牠把毛茸茸的邊角收起來，閉上眼睛，做了一個香甜的棉花糖美夢。'
+      z: "他把毛茸茸的邊邊收到身體下面，閉上兩隻舒服的眼睛，飄進一個美妙的棉花糖夢裡。", ze: "他閉上眼睛，做了一個甜甜的夢。"
     },
     {
       art: A => A.pastelScene(
@@ -288,7 +288,7 @@ window.BOOKS.push({
       ),
       e: [['n', 'Little Wind blows by.'], ['w', 'Wake up, Little Cloud!'], ['c', 'Five more minutes.']],
       c: [['n', 'Playful Little Wind swirled around and gently tickled his nose.'], ['w', 'Wake up and play!'], ['c', 'Oh, just five more minutes!']],
-      z: '調皮的小風呼呼吹過，輕輕搔搔牠的鼻子。「起床一起玩嘛！」「嗯⋯⋯再睡五分鐘啦！」'
+      z: "調皮的小風繞著他轉呀轉，輕輕搔他的鼻子。「起床一起玩嘛！」「喔，再五分鐘就好！」", ze: "小風吹過來。「起床囉，小雲朵！」「再五分鐘。」"
     },
     {
       art: A => A.pastelScene(
@@ -299,7 +299,7 @@ window.BOOKS.push({
       ),
       e: [['n', 'A little bird sings a song.'], ['b', 'The ground is dry!']],
       c: [['n', 'Soon a cheerful blue bird fluttered beside him and chirped a bright tune.'], ['b', 'Wake up! The garden feels very dry today!']],
-      z: '接著，一隻開朗的小鳥飛到旁邊唱起歌：「起床囉！底下的花園今天好乾喔！」'
+      z: "不久，一隻開朗的藍色小鳥飛到他身邊，唱起輕快的歌：「起床囉！花園今天好乾喔！」", ze: "一隻小鳥唱起歌。「地面好乾喔！」"
     },
     {
       art: A => A.pastelScene(
@@ -310,7 +310,7 @@ window.BOOKS.push({
       ),
       e: [['n', 'Little Cloud peeks down. Oh no, every flower looks sad.']],
       c: [['n', 'Curiously, Little Cloud opened one sleepy eye and peeked down to see every colorful flower drooping on the hill.']],
-      z: '小雲朵好奇地睜開一隻眼往下看，哎呀！山坡上的每一朵花都垂著頭，看起來好難過。'
+      z: '小雲朵好奇地睜開一隻眼往下看，哎呀！山坡上的每一朵花都垂著頭，看起來好難過。', ze: "小雲朵偷偷往下看。糟糕，每朵花看起來都好難過。"
     },
     {
       art: A => A.pastelScene(
@@ -320,7 +320,7 @@ window.BOOKS.push({
       ),
       e: [['c', 'Do not be sad!'], ['n', 'He stretches wide and gets ready for rain.']],
       c: [['c', 'Hold on, little friends!'], ['n', 'He stretched his fluffy arms wide, shook off his sleepiness, and gathered cool sparkling rain inside.']],
-      z: '「別難過喔！」小雲朵大大地伸了個懶腰，趕走瞌睡蟲，準備好涼涼亮亮的雨水。'
+      z: "「等一等，小朋友們！」他張開毛茸茸的手臂，趕走瞌睡蟲，把涼涼亮亮的雨水收集起來。", ze: "「別難過！」他大大地伸個懶腰，準備下雨。"
     },
     {
       art: A => A.pastelScene(
@@ -331,7 +331,7 @@ window.BOOKS.push({
       ),
       e: [['n', 'Drop, drop, drop! Soft rain falls on each flower.']],
       c: [['n', 'Plink, plop, patter! Gentle shiny drops danced down from the sky and washed every thirsty flower in the meadow.']],
-      z: '滴答、滴答、滴答！輕柔閃亮的小水滴從天而降，輕輕淋在草地上每朵口渴的花身上。'
+      z: "叮、咚、滴答！輕柔閃亮的小水滴從天上跳著舞落下來，洗一洗草地上每朵口渴的花。", ze: "滴、滴、滴！輕柔的雨落在每朵花上。"
     },
     {
       art: A => A.pastelScene(
@@ -344,7 +344,7 @@ window.BOOKS.push({
       ),
       e: [['n', 'The flowers smile! A bright rainbow shines in the sky.']],
       c: [['n', 'Every flower lifted its petals with a happy smile while a glowing rainbow stretched brightly across the fresh sky.']],
-      z: '花兒們都抬起頭露出開心的微笑，清新的天空中還掛起一道閃閃發亮的彩虹！'
+      z: "每朵花都抬起花瓣，露出開心的微笑，一道發亮的彩虹橫跨清新的天空。", ze: "花兒都笑了！天上出現一道亮亮的彩虹。"
     },
     {
       art: A => A.pastelNight(
@@ -355,7 +355,7 @@ window.BOOKS.push({
       ),
       e: [['c', 'Now I can nap!'], ['n', 'With a big smile, Little Cloud dreams again.']],
       c: [['c', 'My job is done!'], ['n', 'Warm and proud, Little Cloud smiled happily and drifted off to sleep beneath the twinkling stars.']],
-      z: '「我的任務完成啦！」小雲朵暖暖的、驕傲地笑著，在閃閃發光的星星下又甜甜地睡著囉。'
+      z: "「我的任務完成啦！」小雲朵暖暖的、好驕傲，開心地笑著，在一閃一閃的星星下慢慢睡著了。", ze: "「現在我可以睡午覺了！」小雲朵帶著大大的微笑，又作起夢來。"
     }
   ],
   dict: {
