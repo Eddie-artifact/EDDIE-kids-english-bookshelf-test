@@ -10,11 +10,10 @@
   const css = document.createElement('style');
   css.textContent = `
 :root.test-site{--forest:#1b3f73;--deep:#102a50;--bg:light-dark(#e9f1fb,#0f1a2b);--card:light-dark(#fff,#1a2a44);--line:light-dark(#c5d6ec,#2f466b);--ink:light-dark(#1b2433,#ecf0f7);--soft:light-dark(#55637a,#b5c0d2)}
-.test-site :is(.cnbtn,.hero p,.band .zh,.seg button:not([aria-pressed=true]):not(.chip),.tg:not([aria-pressed=true]),.who,.fullbtn,.stnow:not(.reading)){color:#cfdcf0}
-.test-site .band .pg .zh{color:var(--soft)}
+.test-site :is(.cnbtn,.hero p,.band .zh,.seg button:not([aria-pressed=true]):not(.chip),.tg:not([aria-pressed=true]),.who,.fullbtn){color:#cfdcf0}
+.test-site .band .pg p.zh{color:var(--soft)}
 .test-site .toolbtn{color:#cfdcf0!important}
 .test-site .cnbtn:not([aria-pressed=true]) i,.test-site .dot:not(.on){background:#5b80b5}
-.test-site .stnow:not(.reading){border-color:#5b80b5}
 .test-site .card .m.cn,.test-site .wc .zhm{color:light-dark(#1b3f73,#ffd58a)}
 .test-site .wc .zhm{background:light-dark(#fdeed8,#2f466b)}
 .test-site .fsel.active,.test-site .tags .mtag-genre{background:light-dark(#dfeafa,#28406a);color:light-dark(#1b3f73,#cfe0fa)}

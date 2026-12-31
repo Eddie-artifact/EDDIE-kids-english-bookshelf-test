@@ -11,13 +11,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=20261229c">
-<link rel="stylesheet" href="shelf-plus.css?v=20261231e">
-<script src="site-theme.js?v=20261231a"></script>
+<link rel="stylesheet" href="shelf-plus.css?v=20261231f">
+<script src="site-theme.js?v=20261231b"></script>
 <style id="cast"></style>
 </head>
 <body data-page="reader">
 <header class="top"><div class="wrap">
   <a class="backbtn" href="index.html">← <b>Shelf</b><span class="cn">回書櫃</span></a>
+  <div class="ttl" aria-hidden="true"><b id="titleTop"></b><span class="cn" id="titleTopZh"></span></div>
   <div class="tools"><button class="toolbtn" id="favBtn" aria-pressed="false">♡ <b>Fav</b> <span class="cn">最愛</span></button><button class="cnbtn" id="cnBtn" aria-pressed="false"><i></i>中文</button><button class="fullbtn" id="fullBtn" aria-label="全螢幕"><span aria-hidden="true">⛶</span><b>Full</b><span class="cn">全螢幕</span></button></div>
 </div></header>
 
@@ -25,20 +26,16 @@
   <div class="rhead">
     <div><h1 id="title"></h1>
     <p class="zh cn" id="titleZh"></p></div>
-    <div class="stbar" id="stBar">
-      <span class="stnow" id="stNow" role="status"></span>
-      <button class="tg" id="doneBtn" aria-pressed="false">○ Mark as done <span class="cn">標記已讀完</span></button>
-    </div>
   </div>
   <div class="bar">
     <div class="seg" role="group" aria-label="Level">
       <button id="lv0" aria-pressed="true">Easy <span class="cn">入門</span></button>
       <button id="lv1" aria-pressed="false">Challenge <span class="cn">進階</span></button>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <div class="rtools">
       <button class="tg" id="slowBtn" aria-pressed="true">Slow <span class="cn">慢速</span></button>
-      <button class="tg" id="allBtn" aria-pressed="false">▶ Read the whole book <span class="cn">整本唸給我聽</span></button>
-      <button class="tg" id="vidBtn" hidden>Watch the video <span class="cn">看影片</span></button>
+      <button class="tg" id="allBtn" aria-pressed="false" aria-label="Read the whole book 整本唸給我聽">▶ <span class="lbl">Read the whole book <span class="cn">整本唸給我聽</span></span></button>
+      <button class="tg" id="vidBtn" aria-label="Watch the video 看影片" hidden><span class="ico" aria-hidden="true">🎬</span><span class="lbl">Watch the video <span class="cn">看影片</span></span></button>
     </div>
   </div>
   <div class="pages" id="pages" tabindex="0" aria-label="Book pages"></div>
@@ -100,7 +97,7 @@
 <script src="shelves.js?v=20261229c"></script>
 <script src="config.js?v=20261229c"></script>
 <script src="extras.js?v=20261229c"></script>
-<script src="app.js?v=20261231e"></script>
+<script src="app.js?v=20261231f"></script>
 <script src="update.js?v=20261229c"></script>
 </body>
 </html>

@@ -647,8 +647,8 @@
     const id = new URLSearchParams(location.search).get('book');
     const B = books.find((b) => b.key === id || b.id === id) || books[0];
     if (!B) { // 書已刪除，或離線且沒存過：只留說明和回書櫃按鈕
-      document.title = $('title').textContent = 'Book not found 找不到這本書';
-      document.querySelectorAll('.band .wrap > :not(.rhead), #stBar, #favBtn, body > section').forEach((el) => { el.style.display = 'none'; });
+      document.title = $('title').textContent = $('titleTop').textContent = 'Book not found 找不到這本書';
+      document.querySelectorAll('.band .wrap > :not(.rhead), #favBtn, body > section').forEach((el) => { el.style.display = 'none'; });
       const p = document.createElement('p');
       p.style.cssText = 'margin:16px 0 24px;color:#fff';
       p.innerHTML = 'It may have been removed, or you are offline.<br>這本書可能已下架，或目前沒有網路。<br><br><a class="toolbtn" style="display:inline-flex;min-height:48px;text-decoration:none" href="index.html">← Back to shelf 回書櫃</a>';
@@ -659,6 +659,7 @@
     track('book/' + B.key, '繪本：' + (B.titleZh || B.title));
     $('title').textContent = B.title;
     $('titleZh').textContent = B.titleZh;
+    $('titleTop').textContent = B.title; $('titleTopZh').textContent = B.titleZh || ''; // 手機：書名放在頂列
     const openVideo = initVideo(), A = artFor(B);
     let lv = +store.get('shelf-lv', '0'), cur = 0, auto = false;
 
@@ -670,7 +671,7 @@
     pages.innerHTML = B.pages.map((p, i) => `<article class="pg" id="pg${i}" aria-label="Page ${i + 1}">
       <div class="art">${p.art(A)}</div>
       <div class="txt"><span class="num">${i + 1} / ${B.pages.length}</span><p class="en" id="en${i}"></p>
-      <p class="zh cn" id="zh${i}">${esc(p.z)}</p><button class="rd" data-i="${i}">▶ Read this page <span class="cn">唸這一頁</span></button></div></article>`).join('');
+      <p class="zh cn" id="zh${i}">${esc(p.z)}</p><button class="rd" data-i="${i}">▶ Read this page <span class="cn">唸這一頁</span></button>${i === B.pages.length - 1 && window.UserStore ? '<button class="done" id="doneBtn" aria-pressed="false"></button>' : ''}</div></article>`).join('');
     dots.innerHTML = B.pages.map(() => '<span class="dot"></span>').join('');
     const segs = (i) => (lv ? B.pages[i].c : B.pages[i].e);
     const text = (i) => segs(i).map((s) => s[1]).join(' ');
@@ -694,12 +695,10 @@
     function go(i) { i = Math.max(0, Math.min(B.pages.length - 1, i)); $('pg' + i).scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' }); }
     function jump(i) { const p = $('pg' + i); pages.scrollTo({ left: pages.scrollLeft + p.getBoundingClientRect().left - pages.getBoundingClientRect().left, behavior: 'instant' }); mark(i); }
     function syncSt() {
-      const now = $('stNow'), btn = $('doneBtn'); if (!now || !btn) return;
-      const st = UserStore.getBookState(B.key).status, done = st === 'finished';
-      now.hidden = done; now.className = 'stnow ' + st;
-      now.innerHTML = st === 'reading' ? 'Reading <span class="cn">閱讀中</span>' : '○ Unread <span class="cn">未讀</span>';
+      const btn = $('doneBtn'); if (!btn) return; // 在最後一頁的「唸這一頁」下方
+      const done = UserStore.getBookState(B.key).status === 'finished';
       btn.setAttribute('aria-pressed', done);
-      btn.innerHTML = done ? '✓ Done <span class="cn">已讀完</span>' : 'Mark as done <span class="cn">標記已讀完</span>';
+      btn.innerHTML = done ? '✓ Done <span class="cn">已讀完</span>' : '🏅 Mark as done <span class="cn">標記已讀完</span>';
     }
     // 下一集按鈕：有下一集、而且翻到最後一頁才出現
     let nextEp = null;
@@ -713,7 +712,12 @@
     }
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) mark(+e.target.id.slice(2)); }), { root: pages, threshold: 0.6 });
     B.pages.forEach((_, i) => io.observe($('pg' + i)));
-    function stopAuto() { auto = false; $('allBtn').setAttribute('aria-pressed', false); $('allBtn').innerHTML = '▶ Read the whole book <span class="cn">整本唸給我聽</span>'; }
+    function showAuto(on) { // 手機只留 ▶／■ 圖示（.lbl 隱藏），所以名稱另外寫在 aria-label
+      auto = on; const b = $('allBtn'); b.setAttribute('aria-pressed', on);
+      b.setAttribute('aria-label', on ? 'Stop 停止' : 'Read the whole book 整本唸給我聽');
+      b.innerHTML = on ? '■ <span class="lbl">Stop</span>' : '▶ <span class="lbl">Read the whole book <span class="cn">整本唸給我聽</span></span>';
+    }
+    function stopAuto() { showAuto(false); }
     function readPage(i) {
       say(text(i), { words: [...$('en' + i).querySelectorAll('.w')], done: () => {
         if (auto && i < B.pages.length - 1) { go(i + 1); setTimeout(() => auto && readPage(i + 1), 900); } else stopAuto();
@@ -761,7 +765,7 @@
     $('slowBtn').onclick = () => { slow = !slow; store.set('shelf-slow', slow ? '1' : '0'); renderText(); };
     $('allBtn').onclick = () => {
       if (auto) { stopAuto(); if (synth) synth.cancel(); return; }
-      auto = true; $('allBtn').setAttribute('aria-pressed', true); $('allBtn').textContent = '■ Stop'; readPage(cur);
+      showAuto(true); readPage(cur);
     };
     hasVideo(B, (ok) => { if (ok) { $('vidBtn').hidden = false; $('vidBtn').onclick = () => { stopAuto(); openVideo(B); };
       if (location.hash === '#video') { history.replaceState(null, '', location.pathname + location.search); openVideo(B); } } }); // 從 🔔 新影片點進來

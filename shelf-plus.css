@@ -39,14 +39,12 @@
 #favBtn[aria-pressed=true] .hico { color: #ff7a90; }
 .fav-ico:hover, .fav-ico.on { color: #e11d48; }
 
-/* 閱讀器：書名列右側的目前狀態、已讀完按鈕，以及第 1 頁按鈕 */
-.rhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 10px; }
-.stbar { display: flex; align-items: center; gap: 10px; }
-.stnow { padding: 5px 12px; border-radius: 99px; font-size: 14px; font-weight: 700; color: #cfe0d3; border: 1px solid #4f7d60; white-space: nowrap; }
-.stnow[hidden] { display: none; }
-.stnow.reading { background: #b45309; border-color: #b45309; color: #fff; }
-#doneBtn { white-space: nowrap; }
-#doneBtn[aria-pressed=true] { background: #15803d; color: #fff; }
+/* 閱讀器：書名列、最後一頁的「標記已讀完」，以及第 1 頁按鈕 */
+.rhead { margin-bottom: 10px; }
+.rtools { display: flex; flex-wrap: wrap; gap: 8px; }
+.ttl, .tg .ico { display: none; } /* 只有手機用 */
+.done { align-self: flex-start; background: var(--card); color: var(--ink); border-color: #15803d; font-weight: 700; }
+.done[aria-pressed=true] { background: #15803d; color: #fff; }
 @media (max-width: 560px) {
   .nav { flex-wrap: wrap; }
   .nav .dots { order: -1; flex-basis: 100%; }
@@ -240,4 +238,44 @@ a.news-it:focus-visible { outline-offset: -3px; }
 @media (max-width: 365px) { /* 放不下開關圖：改用底色表示中文開或關 */
   [data-page=shelf] .cnbtn i { display: none; }
   [data-page=shelf] .cnbtn[aria-pressed=true] { background: var(--tiger); color: #1b1206 !important; }
+}
+
+/* 手機閱讀頁：上方縮成兩行（第 1 行：返回、書名、最愛、中文；第 2 行：模式、慢速、整本唸、影片）。
+   第二個條件是手機橫放 */
+@media (max-width: 560px), (max-height: 500px) and (orientation: landscape) {
+  [data-page=reader] .top { padding-top: calc(6px + env(safe-area-inset-top)); padding-bottom: 6px; }
+  [data-page=reader] .top .wrap { gap: 8px; }
+  [data-page=reader] .backbtn { min-width: 44px; min-height: 44px; justify-content: center; }
+  [data-page=reader] .backbtn :is(b, .cn), [data-page=reader] .tools :is(b, .cn) { display: none; }
+  [data-page=reader] .tools { gap: 5px; }
+  [data-page=reader] .tools > * { min-width: 44px; padding: 6px 8px; justify-content: center; }
+  .ttl { display: block; flex: 1; font-family: Andika, "Noto Sans TC", sans-serif; }
+  .ttl b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; }
+  .cn .ttl b { -webkit-line-clamp: 1; }
+  .ttl .cn { display: block; font-size: 13px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* 大標題只留給報讀軟體 */
+  .rhead { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+  .band { padding-top: 2px; }
+  .band .bar { flex-wrap: nowrap; gap: 6px; margin: 0 0 8px; }
+  .band .seg { flex: 1; flex-wrap: nowrap; padding: 0; gap: 0; }
+  .band .seg button { flex: 1 1 auto; }
+  .band .bar button { padding: 2px 9px; font-size: 15px; line-height: 1.15; white-space: nowrap; }
+  .band .bar .cn { display: block; font-size: 11px; } /* 中文放在英文下面，不加寬 */
+  .rtools { flex-wrap: nowrap; gap: 6px; }
+  .rtools .lbl { display: none; }
+  .tg .ico { display: inline; }
+  #allBtn, #vidBtn { width: 44px; padding: 0; font-size: 18px; }
+  /* 「唸這一頁」移到文字上方、和頁碼同一行：文字再長也不會被瀏覽器底部的網址列蓋住 */
+  .pg { align-content: start; }
+  .art svg { height: auto; }
+  .txt { display: grid; grid-template-columns: auto 1fr; align-content: start; align-items: center; gap: 8px 12px; padding-top: 10px; }
+  .txt > * { grid-column: 1 / -1; }
+  .txt .num { grid-area: 1 / 1; }
+  .txt .rd { grid-area: 1 / 2; justify-self: end; align-self: center; }
+  .txt .done { justify-self: start; }
+}
+@media (max-width: 350px) {
+  [data-page=reader] .top, .band { padding-left: 10px; padding-right: 10px; }
+  .band .bar, .rtools { gap: 4px; }
+  .band .bar button { padding: 2px 6px; font-size: 14px; }
 }
