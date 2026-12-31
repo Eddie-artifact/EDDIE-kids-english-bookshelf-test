@@ -528,13 +528,10 @@
       UserStore.getSavedWords().forEach((s) => { if (!m.has(s.w)) m.set(s.w, resolve(s)); });
       return m;
     }
-    /* 選項不能太像：同圖、同字根、中文意思重疊，或下面這幾組 */
-    const ALIKE = [['tree', 'forest', 'wood', 'stick', 'stump'], ['sea', 'waves', 'water', 'pool', 'drop', 'rain', 'beach'], ['wind', 'blow', 'huff'], ['house', 'castle', 'palace', 'home'],
-      ['hare', 'rabbit'], ['king', 'crown', 'prince'], ['field', 'valley', 'garden', 'harvest', 'straw'], ['moon', 'midnight', 'dark'], ['run', 'walk', 'walks', 'zoom'], ['smile', 'smiles', 'laughed', 'happy'],
-      ['look', 'see', 'glasses'], ['cloud', 'sky', 'rain', 'rainbow'], ['sleep', 'sleepy', 'yawn', 'bed', 'dream'], ['strong', 'brave'], ['shell', 'pearl'], ['lantern', 'flashlight'], ['cape', 'hood']];
-    const zhSet = (e) => new Set((e.d.zh || '').replace(/[^\u4e00-\u9fff]|[的了著地得一個人們來去小大]/g, ''));
-    const alike = (a, b) => a.w === b.w || a.pic === b.pic || a.w.slice(0, 4) === b.w.slice(0, 4)
-      || ALIKE.some((g) => g.includes(a.w) && g.includes(b.w)) || [...zhSet(a)].some((c) => zhSet(b).has(c));
+    /* 選項不能聽起來一樣，也不能只差字尾（smile / smiles） */
+    const SAME_SOUND = ['sea see', 'hare hair', 'tail tale', 'wood would', 'one won', 'two to too', 'there their', 'no know', 'son sun', 'i eye', 'for four', 'be bee', 'blew blue', 'by bye buy', 'right write', 'here hear', 'which witch', 'red read', 'deer dear', 'night knight', 'wait weight', 'whole hole', 'road rode', 'flower flour', 'our hour', 'new knew', 'made maid', 'rose rows', 'ate eight', 'threw through'].map((x) => x.split(' '));
+    const alike = (a, b) => a === b || (a.length > 2 && b.startsWith(a)) || (b.length > 2 && a.startsWith(b)) || (a.length > 3 && a.slice(0, 4) === b.slice(0, 4))
+      || SAME_SOUND.some((g) => g.includes(a) && g.includes(b));
 
     function makeRound() {
       const P = pool(), last = UserStore.getLastRound();
@@ -547,22 +544,22 @@
         const t = P.get(w), opts = [t];
         for (const c of [...shuffle([...P.values()]), ...shuffle(allKeys)]) {
           if (opts.length >= CHOICES) break;
-          if ((!t.pic || c.pic) && !opts.some((o) => t.pic ? alike(o, c) : o.w === c.w)) opts.push(c);
+          if (!opts.some((o) => alike(o.w, c.w))) opts.push(c);
         }
-        return { t, opts: shuffle(opts), asPic: !!t.pic }; // 收藏的字沒有圖時，改成聽發音選英文字
+        return { t, opts: shuffle(opts) };
       });
     }
 
     /* ---------- 小遊戲 ---------- */
     const box = $('gameBox');
     let R = [], at = 0, firstTry = [];
-    const play = (rate) => say(R[at].t.w, { rate: rate || (slow ? 0.6 : 0.85) });
+    const play = () => say(R[at].t.w, { rate: slow ? 0.6 : 0.85 });
     const starBtn = (w, book) => { const on = UserStore.isWordSaved(w); return `<button class="starbtn" data-star="${esc(w)}" data-book="${esc(book || '')}" aria-pressed="${on}" aria-label="Save ${esc(w)} 收藏">${on ? '★' : '☆'}</button>`; };
 
     function home() {
       R = [];
       const n = pool().size, again = UserStore.getMissedWords().length;
-      box.innerHTML = n ? `<div class="gcard"><span class="gbig" aria-hidden="true">👂</span><h2>Listen and find the picture <span class="cn">聽一聽，找出圖片</span></h2>
+      box.innerHTML = n ? `<div class="gcard"><span class="gbig" aria-hidden="true">👂</span><h2>Listen and find the word <span class="cn">聽一聽，選出單字</span></h2>
           <p>${Math.min(ROUND, n)} questions, from the ${n} words you met. <span class="cn">一次 ${Math.min(ROUND, n)} 題，題目來自你讀過的 ${n} 個字。</span></p>
           ${again ? `<p class="gsub">${again} to try again <span class="cn">有 ${again} 個上次答錯的字會再出現</span></p>` : ''}
           <button class="gmain" id="gStart">▶ Play <span class="cn">開始玩</span></button></div>`
@@ -576,14 +573,13 @@
       const q = R[at]; let tried = false, solved = false;
       box.innerHTML = `<div class="gcard">
         <div class="gdots" role="img" aria-label="Question ${at + 1} of ${R.length}">${R.map((_, i) => `<i class="${i < at ? (firstTry[i] ? 'ok' : 'mid') : i === at ? 'now' : ''}"></i>`).join('')}</div>
-        <div class="gask"><button class="gmain" id="gPlay">🔊 Listen <span class="cn">再聽一次</span></button><button class="gsm" id="gSlow" aria-label="Listen slowly 慢慢聽">🐢</button><button class="gsm" id="gHint">Aa <span class="cn">看字</span></button></div>
+        <div class="gask"><button class="gmain" id="gPlay">🔊 Listen <span class="cn">再聽一次</span></button></div>
         <p class="gword" id="gWord" role="status"></p>
-        <div class="gopts${q.asPic ? '' : ' txt4'}">${q.opts.map((o, i) => `<button data-o="${i}" ${q.asPic ? `aria-label="Picture ${i + 1}"` : ''}>${q.asPic ? `<span class="gpic" aria-hidden="true">${o.pic}</span>` : `<b>${esc(o.w)}</b>`}<span class="glab"></span></button>`).join('')}</div>
+        <div class="gopts">${q.opts.map((o, i) => `<button data-o="${i}"><b>${esc(o.w)}</b><span class="glab"></span></button>`).join('')}</div>
         <div class="gnext"><button class="gmain" id="gNext" hidden>${at === R.length - 1 ? 'Finish <span class="cn">看結果</span>' : 'Next <span class="cn">下一題</span>'} →</button></div></div>`;
       const word = (extra) => { $('gWord').innerHTML = `<b>${esc(q.t.w)}</b>${extra || ''}`; };
-      if (!synth) word(); // 不能朗讀的瀏覽器：直接顯示字
-      $('gPlay').onclick = () => play(); $('gSlow').onclick = () => play(0.45);
-      $('gHint').onclick = () => { if (!solved) word(); };
+      if (!synth) { $('gWord').textContent = '選出：' + (q.t.d.zh || q.t.d.en || ''); $('gPlay').hidden = true; } // 不能朗讀的瀏覽器：改看中文選英文
+      $('gPlay').onclick = play;
       $('gNext').onclick = () => { at++; at < R.length ? ask() : finish(); };
       box.querySelector('.gopts').onclick = (e) => {
         const b = e.target.closest('button'); if (!b || solved) return;
@@ -591,10 +587,10 @@
         if (!tried) { tried = true; firstTry[at] = ok; UserStore.recordAnswer(q.t.w, ok); }
         if (!ok) { b.classList.add('no'); b.disabled = true; $('gWord').innerHTML = 'Try again! <span class="cn">再試一次</span>'; play(); return; }
         solved = true; b.classList.add('ok');
-        // 答對後把每張圖的英文（和中文）都標出來
-        box.querySelectorAll('[data-o]').forEach((x) => { const p = q.opts[+x.dataset.o]; if (q.asPic) x.removeAttribute('aria-label'); x.querySelector('.glab').innerHTML = `${q.asPic ? esc(p.w) : ''} <span class="cn">${esc(p.d.zh || '')}</span>`; });
+        // 答對後標出每個字的中文（中文開關打開時才看得到）
+        box.querySelectorAll('[data-o]').forEach((x) => { x.querySelector('.glab').innerHTML = `<span class="cn">${esc(q.opts[+x.dataset.o].d.zh || '')}</span>`; });
         word(' ✓ Great! <span class="cn">答對了</span>'); play();
-        $('gHint').disabled = true; $('gNext').hidden = false; $('gNext').focus({ preventScroll: true });
+        $('gNext').hidden = false; $('gNext').focus({ preventScroll: true });
         $('gNext').scrollIntoView({ block: 'nearest' });
       };
       play();

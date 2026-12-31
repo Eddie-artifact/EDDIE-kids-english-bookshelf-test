@@ -180,15 +180,13 @@ a.news-it:focus-visible { outline-offset: -3px; }
 .gdots .now { box-shadow: 0 0 0 3px var(--tiger); }
 .gdots .ok { background: #2f8a4f; } .gdots .mid { background: var(--tiger); }
 .gask { display: flex; justify-content: center; gap: 8px; }
-.gsm { min-width: 54px; min-height: 54px; background: var(--bg); color: var(--ink); border-color: var(--line); font-weight: 700; }
 .gcard .gword { min-height: 36px; margin: 8px 0; font: 400 20px/36px Andika, "Noto Sans TC", sans-serif; }
 .gword b { font-size: 26px; color: var(--fox); }
 .gopts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.gopts button { min-height: 128px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: var(--bg); color: var(--ink); border: 3px solid var(--line); border-radius: 18px; }
+.gopts button { min-height: 104px; font: 700 30px/1.2 Andika, "Noto Sans TC", sans-serif; overflow-wrap: anywhere; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: var(--bg); color: var(--ink); border: 3px solid var(--line); border-radius: 18px; }
 .gopts button:not(:disabled, .ok):hover { border-color: var(--tiger); }
-.gopts.txt4 button { min-height: 84px; font: 700 26px/1.2 Andika, sans-serif; }
-.gpic { font-size: 64px; line-height: 1.15; }
 .glab { min-height: 24px; font-size: 16px; font-weight: 700; line-height: 24px; }
+.glab:empty { display: none; }
 .gopts .ok { border-color: #2f8a4f; background: color-mix(in srgb, #2f8a4f 18%, var(--card)); }
 .gopts .no { opacity: .55; }
 .gnext { min-height: 54px; margin-top: 14px; }
@@ -211,7 +209,7 @@ a.news-it:focus-visible { outline-offset: -3px; }
   [data-page=words] .toolbtn b { display: inline; }
   [data-page=words] .tools > * { flex-shrink: 0; padding: 8px; }
   [data-page=words] #profBtn { flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; }
-  .gopts button { min-height: 112px; } .gpic { font-size: 54px; }
+  .gopts button { min-height: 92px; padding: 6px; font-size: 24px; }
   /* 手機：標題縮小，讓四個選項一次看得到 */
   [data-page=words] .hero { padding: 4px 16px 12px; }
   [data-page=words] .hero h1 { font-size: 26px; }
@@ -219,10 +217,8 @@ a.news-it:focus-visible { outline-offset: -3px; }
   [data-page=words] main { padding-top: 14px; }
   .gcard { padding: 14px; }
   .gask .gmain { padding: 8px 12px; font-size: 17px; }
-  .gsm .cn { display: none; }
   .lookup .wbrow input[type=search] { flex: 1 0 100%; }
 }
 .ach .cn, .wtabs .cn, .gask .cn, [data-page=words] .hero .cn { white-space: nowrap; }
 [data-page=words] .hero p .cn { white-space: normal; }
-@media (max-width: 360px) { .gask .gmain .cn { display: none; } }
 @media (max-width: 400px) { [data-page=words] #profBtn { flex-shrink: 0; } [data-page=words] #profBtn b { display: none; } }
