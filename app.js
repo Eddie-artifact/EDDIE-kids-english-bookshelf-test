@@ -504,7 +504,7 @@
 
   /* ---------- 單字遊戲頁（words.html）：小遊戲、我的單字、給爸媽查單字 ---------- */
   function words(books) {
-    const ROUND = 5, CHOICES = 4;
+    const ROUND = 4, CHOICES = 4; // 每題答對後還要拼字，所以一輪只出 4 題
     const byKey = Object.fromEntries(books.map((b) => [b.key, b]));
     const entry = (b, w) => ({ w, d: b.dict[w], pic: picIn(b, w), b });
     // 收藏的字：先用收藏時那本書的解釋；書下架了就找別本，都沒有仍保留這個字
@@ -559,7 +559,7 @@
     function home() {
       R = [];
       const n = pool().size, again = UserStore.getMissedWords().length;
-      box.innerHTML = n ? `<div class="gcard"><span class="gbig" aria-hidden="true">👂</span><h2>Listen and find the word <span class="cn">聽一聽，選出單字</span></h2>
+      box.innerHTML = n ? `<div class="gcard"><span class="gbig" aria-hidden="true">👂</span><h2>Listen, find, spell <span class="cn">聽一聽、選一選、拼一拼</span></h2>
           <p>${Math.min(ROUND, n)} questions, from the ${n} words you met. <span class="cn">一次 ${Math.min(ROUND, n)} 題，題目來自你讀過的 ${n} 個字。</span></p>
           ${again ? `<p class="gsub">${again} to try again <span class="cn">有 ${again} 個上次答錯的字會再出現</span></p>` : ''}
           <button class="gmain" id="gStart">▶ Play <span class="cn">開始玩</span></button></div>`
@@ -569,31 +569,119 @@
       if ($('gStart')) $('gStart').onclick = start;
     }
     function start() { R = makeRound(); at = 0; firstTry = []; ask(); }
+    const dotsHtml = () => `<div class="gdots" role="img" aria-label="Question ${at + 1} of ${R.length}">${R.map((_, i) => `<i class="${i < at ? (firstTry[i] ? 'ok' : 'mid') : i === at ? 'now' : ''}"></i>`).join('')}</div>`;
+    const nextHtml = () => `<div class="gnext"><button class="gmain" id="gNext" hidden>${at === R.length - 1 ? 'Finish <span class="cn">看結果</span>' : 'Next <span class="cn">下一題</span>'} →</button></div>`;
+    const goNext = () => { at++; at < R.length ? ask() : finish(); };
+    const showNext = () => { const n = $('gNext'); n.hidden = false; n.focus({ preventScroll: true }); n.scrollIntoView({ block: 'nearest' }); };
+    const meaning = (t) => t.d.zh || t.d.en || '';
+
+    /* 第一關：聽發音選單字。選對就拼這個字；選錯先看正確答案，下一輪再出現 */
     function ask() {
-      const q = R[at]; let tried = false, solved = false;
-      box.innerHTML = `<div class="gcard">
-        <div class="gdots" role="img" aria-label="Question ${at + 1} of ${R.length}">${R.map((_, i) => `<i class="${i < at ? (firstTry[i] ? 'ok' : 'mid') : i === at ? 'now' : ''}"></i>`).join('')}</div>
+      const q = R[at], round = R; let done = false;
+      box.innerHTML = `<div class="gcard">${dotsHtml()}
         <div class="gask"><button class="gmain" id="gPlay">🔊 Listen <span class="cn">再聽一次</span></button></div>
         <p class="gword" id="gWord" role="status"></p>
         <div class="gopts">${q.opts.map((o, i) => `<button data-o="${i}"><b>${esc(o.w)}</b><span class="glab"></span></button>`).join('')}</div>
-        <div class="gnext"><button class="gmain" id="gNext" hidden>${at === R.length - 1 ? 'Finish <span class="cn">看結果</span>' : 'Next <span class="cn">下一題</span>'} →</button></div></div>`;
-      const word = (extra) => { $('gWord').innerHTML = `<b>${esc(q.t.w)}</b>${extra || ''}`; };
-      if (!synth) { $('gWord').textContent = '選出：' + (q.t.d.zh || q.t.d.en || ''); $('gPlay').hidden = true; } // 不能朗讀的瀏覽器：改看中文選英文
-      $('gPlay').onclick = play;
-      $('gNext').onclick = () => { at++; at < R.length ? ask() : finish(); };
+        ${nextHtml()}</div>`;
+      if (!synth) { $('gWord').textContent = '選出：' + meaning(q.t); $('gPlay').hidden = true; } // 不能朗讀的瀏覽器：改看中文選英文
+      $('gPlay').onclick = play; $('gNext').onclick = goNext;
       box.querySelector('.gopts').onclick = (e) => {
-        const b = e.target.closest('button'); if (!b || solved) return;
-        const o = q.opts[+b.dataset.o], ok = o === q.t;
-        if (!tried) { tried = true; firstTry[at] = ok; UserStore.recordAnswer(q.t.w, ok); }
-        if (!ok) { b.classList.add('no'); b.disabled = true; $('gWord').innerHTML = 'Try again! <span class="cn">再試一次</span>'; play(); return; }
-        solved = true; b.classList.add('ok');
-        // 答對後標出每個字的中文（中文開關打開時才看得到）
+        const b = e.target.closest('button'); if (!b || done) return;
+        done = true;
+        const ok = q.opts[+b.dataset.o] === q.t;
+        firstTry[at] = ok; UserStore.recordAnswer(q.t.w, ok);
+        if (!ok) b.classList.add('no');
+        box.querySelector(`[data-o="${q.opts.indexOf(q.t)}"]`).classList.add('ok');
+        // 標出每個字的中文（中文開關打開時才看得到）
         box.querySelectorAll('[data-o]').forEach((x) => { x.querySelector('.glab').innerHTML = `<span class="cn">${esc(q.opts[+x.dataset.o].d.zh || '')}</span>`; });
-        word(' ✓ Great! <span class="cn">答對了</span>'); play();
-        $('gNext').hidden = false; $('gNext').focus({ preventScroll: true });
-        $('gNext').scrollIntoView({ block: 'nearest' });
+        $('gWord').innerHTML = `<b>${esc(q.t.w)}</b>${ok ? ' ✓' : ''}`;
+        play();
+        if (!ok || (q.t.w.match(/[a-z]/gi) || []).length < 2) return showNext(); // 只有一個字母的字（a、I）不用拼
+        setTimeout(() => { if (R === round && R[at] === q) spell(q); }, 1500); // 先聽完、看一眼再拼；中途換讀者就不跳
       };
       play();
+    }
+
+    /* 第二關：把字母拼回來。點字母會飛進下一格，也可以拖到格子裡 */
+    function spell(q) {
+      const ch = [...q.t.w], isL = (c) => /[a-z]/i.test(c), L = ch.map((c, i) => i).filter((i) => isL(ch[i]));
+      // 5 個字母以內全部要拼；更長的先填好一部分（第一個字母一定先給），只拼 4 個
+      const blank = new Set(L.length <= 5 ? L : shuffle(L.slice(1)).slice(0, 4));
+      const want = [...blank].sort((a, b) => a - b).map((i) => ch[i]);
+      let mix = shuffle(want);
+      for (let k = 0; k < 20 && mix.join('') === want.join(''); k++) mix = shuffle(want); // 不要剛好就是正確順序
+      box.innerHTML = `<div class="gcard gspell">${dotsHtml()}
+        <div class="gask"><button class="gmain" id="gPlay">🔊 Listen <span class="cn">再聽一次</span></button><button class="gskip" id="gSkip" aria-label="Skip 跳過" title="Skip 跳過">⏭</button></div>
+        <p class="gword" id="gWord" role="status"><span class="${synth ? 'cn' : ''}">${esc(meaning(q.t))}</span></p>
+        <div class="slots${ch.length > 8 ? ' long' : ''}" style="--n:${ch.length}">${ch.map((c, i) => `<span class="slot${blank.has(i) ? ' empty' : isL(c) ? '' : ' mark'}" data-i="${i}">${blank.has(i) ? '' : esc(c)}</span>`).join('')}</div>
+        <div class="tiles">${mix.map((c) => `<button class="tile" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+        ${nextHtml()}</div>`;
+      $('gPlay').hidden = !synth; $('gPlay').onclick = play;
+      $('gSkip').onclick = goNext; $('gNext').onclick = goNext;
+      const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const move = (el, frames, ms) => { if (el.animate && !calm) el.animate(frames, { duration: ms, easing: 'ease-out' }); };
+      const mid = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+      const shift = (x, y) => ({ transform: `translate(${x}px,${y}px)` });
+      const empties = () => [...box.querySelectorAll('.slot.empty')];
+      const tiles = () => [...box.querySelectorAll('.tile:not(.used)')];
+      const miss = {};
+      const mark = () => { const now = empties()[0]; box.querySelectorAll('.slot').forEach((s) => s.classList.toggle('now', s === now)); };
+
+      // dx, dy：拖拉時字母目前離原位多遠（用點的就是 0）
+      function put(tile, slot, dx, dy) {
+        const i = +slot.dataset.i, [tx, ty] = mid(tile), [sx, sy] = mid(slot); // tile 此時已包含拖拉位移
+        tile.style.transform = '';
+        if (tile.dataset.c !== ch[i]) { // 放錯：輕輕彈回去，不扣分；同一格錯兩次，正確的字母會閃
+          move(tile, dx || dy ? [shift(dx, dy), shift(0, 0)] : [shift(0, 0), shift((sx - tx) * 0.7, (sy - ty) * 0.7), shift(0, 0)], 380);
+          miss[i] = (miss[i] || 0) + 1;
+          if (miss[i] >= 2) { const h = tiles().find((t) => t.dataset.c === ch[i]); if (h) h.classList.add('hint'); }
+          return;
+        }
+        tile.classList.add('used'); tile.disabled = true;
+        box.querySelectorAll('.tile.hint').forEach((t) => t.classList.remove('hint'));
+        slot.classList.remove('empty'); slot.classList.add('filled'); slot.textContent = ch[i];
+        move(slot, [shift(tx - sx, ty - sy), shift(0, 0)], 260);
+        mark();
+        if (!empties().length) finished();
+      }
+      function finished() {
+        $('gSkip').hidden = true;
+        $('gWord').innerHTML = `<b>${esc(q.t.w)}</b> ✓ <span class="cn">${esc(q.t.d.zh || '')}</span>`;
+        box.querySelector('.slots').classList.add('done');
+        box.querySelector('.gcard').insertAdjacentHTML('beforeend', `<div class="burst" aria-hidden="true">${Array.from({ length: 14 }, (_, k) => `<i style="--a:${Math.round(k * 360 / 14)}deg;--d:${110 + (k % 3) * 45}px">${'⭐🌟✨'.match(/./gu)[k % 3]}</i>`).join('')}</div>`);
+        play(); showNext();
+      }
+
+      // 手指和滑鼠在放開時就處理（觸控拖拉後，瀏覽器有時不送下一次的 click）；click 只留給鍵盤
+      let upAt = -1e4;
+      const tap = (t) => { const s = empties()[0]; if (s && !t.disabled) put(t, s, 0, 0); };
+      box.querySelector('.tiles').onclick = (e) => {
+        const t = e.target.closest('.tile'); if (t && performance.now() - upAt > 600) tap(t);
+      };
+      tiles().forEach((t) => {
+        let id = null, x0 = 0, y0 = 0, on = false;
+        t.onpointerdown = (e) => { if (e.button || t.disabled) return; id = e.pointerId; x0 = e.clientX; y0 = e.clientY; on = false; try { t.setPointerCapture(id); } catch (x) {} };
+        t.onpointermove = (e) => {
+          if (e.pointerId !== id) return;
+          const dx = e.clientX - x0, dy = e.clientY - y0;
+          if (!on && Math.hypot(dx, dy) < 10) return; // 手指微微滑動仍算點
+          on = true; t.classList.add('drag'); t.style.transform = `translate(${dx}px,${dy}px)`;
+        };
+        const end = (e) => {
+          if (e.pointerId !== id) return;
+          id = null; upAt = performance.now();
+          if (!on) { if (e.type === 'pointerup') tap(t); return; }
+          const dx = e.clientX - x0, dy = e.clientY - y0, [cx, cy] = mid(t);
+          t.classList.remove('drag');
+          // 放在格子附近就算，不用對得很準；離太遠就回原位
+          const near = e.type === 'pointerup' && empties().map((s) => { const [x, y] = mid(s); return { s, dx: Math.abs(x - cx), dy: Math.abs(y - cy) }; })
+            .filter((o) => o.dy < 60 && o.dx < 50).sort((a, b) => a.dx - b.dx)[0];
+          if (near) put(t, near.s, dx, dy);
+          else { t.style.transform = ''; move(t, [shift(dx, dy), shift(0, 0)], 250); }
+        };
+        t.onpointerup = end; t.onpointercancel = end;
+      });
+      mark();
     }
     function finish() {
       const n = firstTry.filter(Boolean).length;

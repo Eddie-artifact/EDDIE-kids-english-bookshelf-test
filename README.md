@@ -17,7 +17,7 @@ GitHub repo → Settings → Actions → General → Workflow permissions → �
 | 檔案 | 用途 | 新增書時要改嗎 |
 |---|---|---|
 | `index.html` | 書櫃首頁（含讀完幾本、單字遊戲入口） | 不用 |
-| `words.html` | 單字遊戲、我的單字（收藏）、給爸媽查單字；題目自動取自讀過的書的重點字（`k:1`） | 不用 |
+| `words.html` | 單字遊戲（聽音選字＋拼字）、我的單字（收藏）、給爸媽查單字；題目自動取自讀過的書的重點字（`k:1`） | 不用 |
 | `reader.html` | 閱讀器（網址 `reader.html?book=tiger-fox`） | 不用 |
 | `app.js` | 共用引擎：讀書單、影片偵測、中文輔助、朗讀、字卡、測驗 | 不用 |
 | `books/catalog.js` | 書單，GitHub Actions 自動產生 | 不用（不要手動改） |
